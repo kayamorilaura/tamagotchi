@@ -26,7 +26,7 @@ from vision.gestures import GestureRecognizer
 from pet.pet import Mametchi
 
 # INTERFACE
-from interface.renderer import draw_label
+from interface.renderer import aplicar_lcd, draw_lcd_hud
 from interface.menu import Menu
 
 # LOGS
@@ -147,6 +147,9 @@ def main():
             )
 
 
+            # Aplicar o filtro apenas após a deteção da face e da mão.
+            frame = aplicar_lcd(frame)
+
             # ======================================
             # 6. MOSTRAR AS DETECOES
             # ======================================
@@ -167,6 +170,7 @@ def main():
             frame = mametchi.draw(frame)
 
             frame = menu.draw(frame)
+            frame = draw_lcd_hud(frame, mametchi, menu)
 
             # Mostrar a ponta do indicador por cima do menu.
             # O cursor continua visível mesmo com o debug desligado.
@@ -174,10 +178,6 @@ def main():
                 cv2.circle(frame, pontos[8], 7, (255, 255, 255), -1)
                 cv2.circle(frame, pontos[8], 7, (0, 0, 0), 2)
 
-            draw_label(
-                frame,
-                f"Mametchi: {mametchi.estado} | Modo: {menu.modo or '-'}"
-            )
 
 
             # ======================================
