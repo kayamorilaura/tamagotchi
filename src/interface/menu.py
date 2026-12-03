@@ -25,10 +25,12 @@ from config import (
     MENU_SELECTED_COLOR,
     MENU_BORDER_COLOR,
     MENU_ICONS,
-    MENU_HOLD_SECONDS
+    MENU_HOLD_SECONDS,
+    LCD_MENU_ALPHA,
+    MENU_GRACE_SECONDS
 )
 
-from interface.renderer import load_sprite, overlay_rgba
+from interface.renderer import load_sprite, overlay_rgba, painel_transparente
 
 
 class Menu:
@@ -50,6 +52,7 @@ class Menu:
         self.alvo = None
         self.inicio_selecao = None
         self.progresso = 0.0
+        self.ultima_posicao_valida = None
 
         # Guardar as regiões dos botões
         self.botoes = {}
@@ -187,35 +190,46 @@ class Menu:
         self.alvo = None
         self.inicio_selecao = None
         self.progresso = 0.0
+        self.ultima_posicao_valida = None
 
     def calcular_botoes(self, largura, altura):
-        # Usar a mesma geometria para desenho e deteção.
-        regiao = largura // len(self.opcoes)
+        # Cada opção ocupa um terço do visor, sem espaços mortos.
+        n = len(self.opcoes)
         return {
-            opcao: (i * regiao + MENU_PADDING,
-                    altura - MENU_HEIGHT + MENU_PADDING,
-                    (i + 1) * regiao - MENU_PADDING,
-                    altura - MENU_PADDING)
+            opcao: (i * largura // n,
+                    max(0, altura - MENU_HEIGHT),
+                    (i + 1) * largura // n - 1,
+                    altura - 1)
             for i, opcao in enumerate(self.opcoes)
         }
 
     def atualizar_selecao(self, ponto, largura, altura):
-        # O tempo real é independente do número de FPS da webcam.
-        if not self.visivel or ponto is None:
-            self.cancelar_selecao()
-            return
-        self.botoes = self.calcular_botoes(largura, altura)
-        opcao = self.detectar_botao(*ponto)
-        if opcao is None:
+        # Pequenas falhas de tracking fazem a contagem parar, não recomeçar.
+        # Não confirmar uma opção enquanto o indicador estiver ausente.
+        if not self.visivel:
             self.cancelar_selecao()
             return
         agora = time.monotonic()
+        self.botoes = self.calcular_botoes(largura, altura)
+        opcao = self.detectar_botao(*ponto) if ponto is not None else None
+        if opcao is None:
+            if (self.ultima_posicao_valida is not None and
+                    agora - self.ultima_posicao_valida > MENU_GRACE_SECONDS):
+                self.cancelar_selecao()
+            return
         if opcao != self.alvo:
             self.alvo = opcao
             self.inicio_selecao = agora
             self.progresso = 0.0
-            return
-        self.progresso = min(1.0, (agora - self.inicio_selecao) / MENU_HOLD_SECONDS)
+        elif self.ultima_posicao_valida is not None:
+            intervalo = agora - self.ultima_posicao_valida
+            if intervalo > MENU_GRACE_SECONDS:
+                self.inicio_selecao = agora
+                self.progresso = 0.0
+            else:
+                # Limitar a contribuição de cada frame; evitar saltos após falhas.
+                self.progresso = min(1.0, self.progresso + min(intervalo, 0.10) / MENU_HOLD_SECONDS)
+        self.ultima_posicao_valida = agora
         if self.progresso >= 1.0:
             self.selecionar(opcao)
 
@@ -239,13 +253,9 @@ class Menu:
         menu_y = frame_h - MENU_HEIGHT
 
         # Desenhar o fundo da barra inferior
-        cv2.rectangle(
-            frame,
-            (0, menu_y),
-            (frame_w - 1, frame_h - 1),
-            MENU_BACKGROUND,
-            -1
-        )
+        painel_transparente(frame, 0, menu_y, frame_w, frame_h,
+                            MENU_BACKGROUND, LCD_MENU_ALPHA)
+        cv2.line(frame, (0, menu_y), (frame_w - 1, menu_y), MENU_BORDER_COLOR, 2)
 
         # Dividir horizontalmente em três regiões
 
@@ -255,6 +265,11 @@ class Menu:
 
             # Limites de cada botão
             x1, y1, x2, y2 = self.botoes[opcao]
+            # O desenho tem margem; a zona de interação continua inteira.
+            x1 += MENU_PADDING
+            x2 -= MENU_PADDING
+            y1 += MENU_PADDING
+            y2 -= MENU_PADDING
 
             # Escolher a cor dependendo da seleção
             cor = (
@@ -264,13 +279,8 @@ class Menu:
             )
 
             # Fundo do botão
-            cv2.rectangle(
-                frame,
-                (x1, y1),
-                (x2, y2),
-                cor,
-                -1
-            )
+            painel_transparente(frame, x1, y1, x2 + 1, y2 + 1,
+                                cor, 0.65 if self.alvo == opcao else 0.18)
 
             # Contorno do botão
             cv2.rectangle(
@@ -278,7 +288,7 @@ class Menu:
                 (x1, y1),
                 (x2, y2),
                 MENU_BORDER_COLOR,
-                2
+                2 if self.alvo == opcao else 1
             )
 
             # ==============================
@@ -299,7 +309,7 @@ class Menu:
                 # Centrar horizontalmente o ícone
                 icon_x = (x1 + x2 - icon_w) // 2
 
-                icon_y = y1 + 5
+                icon_y = y1 + max(8, (y2 - y1 - 40 - icon_h) // 2)
 
                 frame = overlay_rgba(
                     frame,
@@ -327,7 +337,7 @@ class Menu:
 
             # Centrar o texto no botão
             text_x = (x1 + x2 - text_w) // 2
-            text_y = y2 - 8
+            text_y = y2 - 28
 
             cv2.putText(
                 frame,
@@ -339,5 +349,11 @@ class Menu:
                 1,
                 cv2.LINE_AA
             )
+
+            # Instrução curta e feedback visível por baixo do nome.
+            dica = (f"{int(self.progresso * 100)}%" if self.alvo == opcao else "POINT 4s")
+            (tw, _), _ = cv2.getTextSize(dica, fonte, 0.4, 1)
+            cv2.putText(frame, dica, ((x1 + x2 - tw) // 2, y2 - 10),
+                        fonte, 0.4, MENU_BORDER_COLOR, 1, cv2.LINE_AA)
 
         return frame
