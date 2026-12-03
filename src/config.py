@@ -133,3 +133,9 @@ MAX_HANDS = 1
 
 HAND_DETECTION_CONFIDENCE = 0.6
 HAND_TRACKING_CONFIDENCE = 0.6
+
+# ==========================================
+# VALIDAÇÃO TEMPORAL DOS GESTOS
+# ==========================================
+
+GESTURE_STABLE_FRAMES = 5

@@ -12,7 +12,8 @@ from config import (
     WINDOW_NAME,
     DEBUG_FACE,
     DEBUG_HAND,
-    SEGUIR_UTILIZADOR
+    SEGUIR_UTILIZADOR,
+    GESTURE_STABLE_FRAMES
 )
 
 # VISAO COMPUTACIONAL
@@ -48,6 +49,9 @@ def main():
     camera = Camera()
 
     ultimo_gesto = "NONE"
+    gesto_candidato = "NONE"
+    contador_frames = 0
+    
 
     try:
 
@@ -93,20 +97,38 @@ def main():
 
 
             # ======================================
-            # 4. RECONHECER OS GESTOS
+            # 4. RECONHECER E VALIDAR OS GESTOS
             # ======================================
 
-            gesto = gesture_recognizer.reconhecer(
-                pontos
-            )
+            gesto = gesture_recognizer.reconhecer(pontos)
 
-            # Registar apenas quando o gesto muda
+            # Verificar se o gesto se mantém
+            # em fotogramas consecutivos
 
-            if gesto != ultimo_gesto:
+            if gesto == gesto_candidato:
+                contador_frames += 1
+            else:
+                gesto_candidato = gesto
+                contador_frames = 1
 
-                log_gesto(gesto)
+            # Aceitar apenas gestos estáveis
 
-                ultimo_gesto = gesto
+            if contador_frames >= GESTURE_STABLE_FRAMES:
+
+                if gesto_candidato != ultimo_gesto:
+
+                    ultimo_gesto = gesto_candidato
+
+                    log_gesto(ultimo_gesto)
+
+                    # Executar a ação apenas quando
+                    # um novo gesto é confirmado
+
+                    if ultimo_gesto == "FIST":
+                        menu.abrir()
+
+                    elif ultimo_gesto == "OPEN_HAND":
+                        menu.fechar()
             # ======================================
             # CONTROLO DO MENU POR GESTOS
             # ======================================
