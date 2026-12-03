@@ -181,7 +181,7 @@ class Menu:
     # DESENHAR O MENU
     # ======================================
 
-    def draw(self, frame):
+    def draw(self, frame, alvo=None, progresso=0.0):
         """
         Desenha todos os elementos do menu
         sobre a imagem da webcam.
@@ -224,7 +224,7 @@ class Menu:
             # Escolher a cor dependendo da seleção
             cor = (
                 MENU_SELECTED_COLOR
-                if self.selecionado == opcao
+                if self.selecionado == opcao or alvo == opcao
                 else MENU_BUTTON_COLOR
             )
 
@@ -254,6 +254,10 @@ class Menu:
 
             if sprite is not None:
 
+                if alvo == opcao:
+                    fator = 1.0 + 0.15 * progresso
+                    sprite = cv2.resize(sprite, None, fx=fator, fy=fator,
+                                        interpolation=cv2.INTER_NEAREST)
                 icon_h, icon_w = sprite.shape[:2]
 
                 # Centrar horizontalmente o ícone
@@ -280,6 +284,11 @@ class Menu:
                 0.5,
                 1
             )
+
+            if alvo == opcao:
+                cv2.rectangle(frame, (x1+3, y1+2),
+                              (x1+3+int((x2-x1-6)*progresso), y1+5),
+                              MENU_BORDER_COLOR, -1)
 
             # Centrar o texto no botão
             text_x = (x1 + x2 - text_w) // 2
