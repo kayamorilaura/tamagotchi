@@ -83,9 +83,9 @@ MENU_PADDING = 10
 MENU_ICON_SIZE = 65
 
 # Cores em formato BGR (OpenCV)
-MENU_BACKGROUND = (235, 235, 235)
-MENU_BUTTON_COLOR = (255, 255, 255)
-MENU_SELECTED_COLOR = (180, 215, 180)
+MENU_BACKGROUND = (185, 198, 185)
+MENU_BUTTON_COLOR = (208, 220, 208)
+MENU_SELECTED_COLOR = (145, 165, 145)
 MENU_BORDER_COLOR = (30, 30, 30)
 
 # Associar cada opção à respetiva imagem
@@ -139,3 +139,8 @@ HAND_TRACKING_CONFIDENCE = 0.6
 # ==========================================
 
 GESTURE_STABLE_FRAMES = 5
+
+# Modelo facial e seleção por permanência
+FACE_MODEL_PATH = MODELS_DIR / 'blaze_face_short_range.tflite'
+FACE_DETECTION_CONFIDENCE = 0.6
+MENU_HOLD_SECONDS = 4.0
