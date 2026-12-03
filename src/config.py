@@ -29,7 +29,7 @@ MARGEM = 20
 
 # Mostrar o retângulo da deteção facial
 # True = mostrar | False = esconder
-DEBUG_FACE = True
+DEBUG_FACE = False
 
 
 # CONFIGURAÇÕES DO MOVIMENTO
@@ -80,12 +80,12 @@ MENU_HEIGHT = 120
 MENU_PADDING = 10
 
 # Tamanho máximo dos ícones
-MENU_ICON_SIZE = 65
+MENU_ICON_SIZE = 58
 
 # Cores em formato BGR (OpenCV)
 MENU_BACKGROUND = (235, 235, 235)
 MENU_BUTTON_COLOR = (255, 255, 255)
-MENU_SELECTED_COLOR = (180, 215, 180)
+MENU_SELECTED_COLOR = (205, 205, 205)
 MENU_BORDER_COLOR = (30, 30, 30)
 
 # Associar cada opção à respetiva imagem
@@ -127,7 +127,7 @@ MODELS_DIR = BASE_DIR / "models"
 
 HAND_MODEL_PATH = MODELS_DIR / "hand_landmarker.task"
 
-DEBUG_HAND = True
+DEBUG_HAND = False
 
 MAX_HANDS = 1
 
@@ -139,3 +139,10 @@ HAND_TRACKING_CONFIDENCE = 0.6
 # ==========================================
 
 GESTURE_STABLE_FRAMES = 5
+
+# DETEÇÃO FACIAL - MediaPipe Tasks
+FACE_MODEL_PATH = MODELS_DIR / "blaze_face_short_range.tflite"
+FACE_DETECTION_CONFIDENCE = 0.6
+
+# Tempo de permanência do indicador sobre uma opção
+MENU_HOLD_SECONDS = 4.0
