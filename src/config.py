@@ -127,7 +127,7 @@ MODELS_DIR = BASE_DIR / "models"
 
 HAND_MODEL_PATH = MODELS_DIR / "hand_landmarker.task"
 
-DEBUG_HAND = False
+DEBUG_HAND = True 
 
 MAX_HANDS = 1
 
