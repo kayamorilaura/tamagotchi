@@ -74,19 +74,19 @@ SPRITE_FELIZ = "mametchi_08.png"
 MENU_DIR = BASE_DIR / "art" / "sprites" / "menu_processado"
 
 # Altura da barra inferior
-MENU_HEIGHT = 120
+MENU_HEIGHT = 156
 
 # Margem interna dos botões
-MENU_PADDING = 10
+MENU_PADDING = 4
 
 # Tamanho máximo dos ícones
 MENU_ICON_SIZE = 58
 
 # Cores em formato BGR (OpenCV)
-MENU_BACKGROUND = (235, 235, 235)
-MENU_BUTTON_COLOR = (255, 255, 255)
-MENU_SELECTED_COLOR = (205, 205, 205)
-MENU_BORDER_COLOR = (30, 30, 30)
+MENU_BACKGROUND = (102, 150, 141)
+MENU_BUTTON_COLOR = (140, 180, 170)
+MENU_SELECTED_COLOR = (90, 143, 125)
+MENU_BORDER_COLOR = (29, 49, 37)
 
 # Associar cada opção à respetiva imagem
 MENU_ICONS = {
@@ -146,3 +146,13 @@ FACE_DETECTION_CONFIDENCE = 0.6
 
 # Tempo de permanência do indicador sobre uma opção
 MENU_HOLD_SECONDS = 4.0
+
+# ==========================================
+# VISOR LCD - cores BGR
+# ==========================================
+LCD_LIGHT = (145, 190, 177)
+LCD_DARK = (30, 65, 47)
+LCD_STRENGTH = 0.46  # intensidade do filtro verde (0 a 1)
+LCD_MENU_ALPHA = 0.28
+LCD_WAVES = True
+MENU_GRACE_SECONDS = 0.25  # tolerância a pequenas falhas do indicador
