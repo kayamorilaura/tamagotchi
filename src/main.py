@@ -168,6 +168,12 @@ def main():
 
             frame = menu.draw(frame)
 
+            # Mostrar a ponta do indicador por cima do menu.
+            # O cursor continua visível mesmo com o debug desligado.
+            if menu.visivel and gesto == "POINTING" and len(pontos) == 21:
+                cv2.circle(frame, pontos[8], 7, (255, 255, 255), -1)
+                cv2.circle(frame, pontos[8], 7, (0, 0, 0), 2)
+
             draw_label(
                 frame,
                 f"Mametchi: {mametchi.estado} | Modo: {menu.modo or '-'}"
