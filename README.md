@@ -1,7 +1,35 @@
-# Tamagotchi 🐣
+# Tamagotchi — Computação Visual
 
-A small virtual pet project built for learning and experimenting with programming.
+Projeto individual de RA/IHC. Mametchi sobre a webcam, com estética LCD monocromática.
 
-**Status:** Work in progress.
+## Checkpoint 1 (M1)
 
-This repository documents the project's development as features are added.
+- Caminhada autónoma e seguimento horizontal do rosto.
+- Deteção das mãos via MediaPipe Tasks, com classificação geométrica e confirmação de cinco fotogramas.
+- Punho fechado abre o menu; mão aberta fecha. Indicador mantido num botão durante quatro segundos seleciona o modo, fecha o menu e mostra o modo escolhido. Feed, Clean e Play ainda não executam as ações completas.
+- MediaPipe Face Detector com BlazeFace, com alternativa Haar Cascade se faltar o modelo.
+
+## Executar (PowerShell, a partir da raiz)
+
+Usar o ambiente virtual existente, Python 3.12.12 e as dependências já utilizadas no M1. Para uma instalação nova:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install mediapipe==1.2.3 opencv-contrib-python numpy
+New-Item -ItemType Directory -Force models
+Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile models/hand_landmarker.task
+Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite" -OutFile models/blaze_face_short_range.tflite
+python src/main.py
+```
+
+Não é necessário reinstalar as bibliotecas se o ambiente já funciona. Os modelos são obtidos separadamente, não devem integrar o arquivo de entrega. Q termina a aplicação; M e 1/2/3 são atalhos de teste. DEBUG_FACE e DEBUG_HAND em src/config.py permitem visualizar as deteções. MODO_DEMONSTRACAO acelera as necessidades.
+
+## Referências
+
+- https://developers.google.com/edge/mediapipe/solutions/vision/face_detector
+- https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+
+## Declaração de utilização de IA
+
+Foi utilizado ChatGPT como apoio à aprendizagem, compreensão dos algoritmos, desenvolvimento e depuração. Nesta revisão, a IA gerou alterações em src/main.py (validação temporal e seleção), src/config.py (parâmetros), src/interface/menu.py (temporizador e interface), src/vision/face_detection.py (integração da API Tasks) e README.md. A estudante deverá rever, testar e explicar estas alterações e completar a declaração relativa às etapas anteriores, conforme as regras da UC. A revisão não foi testada numa webcam pela IA.
