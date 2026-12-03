@@ -1,6 +1,6 @@
 # Tamagotchi — Computação Visual
 
-Projeto individual de RA/IHC. Mametchi sobre a webcam, com estética LCD monocromática.
+Projeto individual de RA/IHC. Mametchi sobre a webcam, com estética LCD verde inspirada no brinquedo retro.
 
 ## Checkpoint 1 (M1)
 
@@ -9,6 +9,8 @@ Projeto individual de RA/IHC. Mametchi sobre a webcam, com estética LCD monocro
 - Punho fechado abre o menu; mão aberta fecha. Indicador mantido num botão durante quatro segundos seleciona o modo, fecha o menu e mostra o modo escolhido. Feed, Clean e Play ainda não executam as ações completas.
 - MediaPipe Face Detector com BlazeFace, com alternativa Haar Cascade se faltar o modelo.
 
+- Visor verde translúcido com ondas, moldura e indicadores de necessidades. Menu com três zonas largas, feedback de progresso e tolerância a perdas breves do indicador. A deteção continua a utilizar a webcam original.
+
 ## Executar (PowerShell, a partir da raiz)
 
 Usar o ambiente virtual existente, Python 3.12.12 e as dependências já utilizadas no M1. Para uma instalação nova:
@@ -16,7 +18,7 @@ Usar o ambiente virtual existente, Python 3.12.12 e as dependências já utiliza
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install mediapipe==1.2.3 opencv-contrib-python numpy
+python -m pip install mediapipe==1.2.3 opencv-contrib-python numpy pillow
 New-Item -ItemType Directory -Force models
 Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile models/hand_landmarker.task
 Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite" -OutFile models/blaze_face_short_range.tflite
@@ -33,3 +35,5 @@ Não é necessário reinstalar as bibliotecas se o ambiente já funciona. Os mod
 ## Declaração de utilização de IA
 
 Foi utilizado ChatGPT como apoio à aprendizagem, compreensão dos algoritmos, desenvolvimento e depuração. Nesta revisão, a IA gerou alterações em src/main.py (validação temporal e seleção), src/config.py (parâmetros), src/interface/menu.py (temporizador e interface), src/vision/face_detection.py (integração da API Tasks) e README.md. A estudante deverá rever, testar e explicar estas alterações e completar a declaração relativa às etapas anteriores, conforme as regras da UC. A revisão não foi testada numa webcam pela IA.
+
+Na revisão visual, o ChatGPT também gerou alterações em renderer.py (filtro LCD, composição e HUD), menu.py (zonas e transparência), config.py e main.py. As alterações visuais precisam de validação local. O tempo de seleção mantém-se em quatro segundos de progresso; pequenas falhas podem prolongar a seleção.
