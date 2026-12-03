@@ -7,12 +7,14 @@ do Tamagotchi Interativo.
 """
 
 import cv2
+import time
 
 from config import (
     WINDOW_NAME,
     DEBUG_FACE,
     DEBUG_HAND,
     SEGUIR_UTILIZADOR,
+    MENU_HOLD_SECONDS,
     GESTURE_STABLE_FRAMES
 )
 
@@ -51,6 +53,9 @@ def main():
     ultimo_gesto = "NONE"
     gesto_candidato = "NONE"
     contador_frames = 0
+    alvo = None
+    inicio_alvo = None
+    modo = None
     
 
     try:
@@ -130,19 +135,6 @@ def main():
                     elif ultimo_gesto == "OPEN_HAND":
                         menu.fechar()
             # ======================================
-            # CONTROLO DO MENU POR GESTOS
-            # ======================================
-
-            if gesto == "FIST":
-
-                menu.abrir()
-
-            elif gesto == "OPEN_HAND":
-
-                menu.fechar()
-
-
-            # ======================================
             # 5. ATUALIZAR O MAMETCHI
             # ======================================
 
@@ -173,7 +165,29 @@ def main():
 
             frame = mametchi.draw(frame)
 
-            frame = menu.draw(frame)
+            # A ponta do indicador (landmark 8) seleciona por permanência.
+            # Perder o gesto ou sair da região cancela o temporizador.
+            atual = (menu.detectar_botao(*pontos[8])
+                     if menu.visivel and gesto == "POINTING"
+                     and ultimo_gesto == "POINTING" and len(pontos) == 21 else None)
+            agora = time.monotonic()
+            if atual != alvo:
+                alvo = atual
+                inicio_alvo = agora if alvo is not None else None
+            progresso = 0.0
+            if alvo is not None and inicio_alvo is not None:
+                progresso = min(1.0, (agora-inicio_alvo)/MENU_HOLD_SECONDS)
+                if progresso >= 1.0:
+                    modo = alvo
+                    menu.selecionar(modo)
+                    menu.fechar()
+                    alvo = None
+                    inicio_alvo = None
+                    progresso = 0.0
+            frame = menu.draw(frame, alvo=alvo, progresso=progresso)
+            if modo is not None:
+                cv2.putText(frame, modo + " (selecionado)", (10, 55),
+                            cv2.FONT_HERSHEY_SIMPLEX, .6, (30,30,30), 2)
 
             draw_label(
                 frame,
@@ -224,6 +238,7 @@ def main():
 
         # Libertar os recursos da aplicacao
 
+        detector.close()
         hand_detector.close()
 
         camera.release()
