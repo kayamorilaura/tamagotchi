@@ -129,17 +129,10 @@ def main():
 
                     elif ultimo_gesto == "OPEN_HAND":
                         menu.fechar()
-            # ======================================
-            # CONTROLO DO MENU POR GESTOS
-            # ======================================
-
-            if gesto == "FIST":
-
-                menu.abrir()
-
-            elif gesto == "OPEN_HAND":
-
-                menu.fechar()
+            # A seleção utiliza a ponta do indicador (landmark 8).
+            # Se o gesto ou a posição mudar, a contagem é cancelada.
+            ponto = pontos[8] if gesto == "POINTING" and ultimo_gesto == "POINTING" else None
+            menu.atualizar_selecao(ponto, frame_w, frame_h)
 
 
             # ======================================
@@ -177,7 +170,7 @@ def main():
 
             draw_label(
                 frame,
-                f"Mametchi: {mametchi.estado}"
+                f"Mametchi: {mametchi.estado} | Modo: {menu.modo or '-'}"
             )
 
 
@@ -225,6 +218,7 @@ def main():
         # Libertar os recursos da aplicacao
 
         hand_detector.close()
+        detector.close()
 
         camera.release()
 
