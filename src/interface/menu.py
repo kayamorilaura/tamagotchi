@@ -13,6 +13,7 @@ Conceitos para estudar:
 """
 
 import cv2
+import time
 
 from config import (
     MENU_DIR,
@@ -23,7 +24,8 @@ from config import (
     MENU_BUTTON_COLOR,
     MENU_SELECTED_COLOR,
     MENU_BORDER_COLOR,
-    MENU_ICONS
+    MENU_ICONS,
+    MENU_HOLD_SECONDS
 )
 
 from interface.renderer import load_sprite, overlay_rgba
@@ -44,6 +46,10 @@ class Menu:
 
         # Nenhuma opção selecionada inicialmente
         self.selecionado = None
+        self.modo = None
+        self.alvo = None
+        self.inicio_selecao = None
+        self.progresso = 0.0
 
         # Guardar as regiões dos botões
         self.botoes = {}
@@ -109,17 +115,17 @@ class Menu:
             self.visivel = False
             self.selecionado = None
             self.botoes.clear()
+            self.cancelar_selecao()
 
     def toggle(self):
         """
         Alterna entre aberto e fechado.
         """
 
-        self.visivel = not self.visivel
-
-        if not self.visivel:
-            self.selecionado = None
-            self.botoes.clear()
+        if self.visivel:
+            self.fechar()
+        else:
+            self.abrir()
 
 
     def altura_ocupada(self):
@@ -149,9 +155,9 @@ class Menu:
 
         if self.visivel and opcao in self.opcoes:
 
-            self.selecionado = opcao
-
+            self.modo = opcao
             print(f"Opcao selecionada: {opcao}")
+            self.fechar()
 
 
     def detectar_botao(self, x, y):
@@ -159,7 +165,7 @@ class Menu:
         Verifica se um ponto (x, y) está
         dentro de algum dos botões.
 
-        Futuramente, x e y serão as coordenadas
+        x e y são as coordenadas
         da ponta do dedo indicador.
         """
 
@@ -175,6 +181,43 @@ class Menu:
                 return opcao
 
         return None
+
+
+    def cancelar_selecao(self):
+        self.alvo = None
+        self.inicio_selecao = None
+        self.progresso = 0.0
+
+    def calcular_botoes(self, largura, altura):
+        # Usar a mesma geometria para desenho e deteção.
+        regiao = largura // len(self.opcoes)
+        return {
+            opcao: (i * regiao + MENU_PADDING,
+                    altura - MENU_HEIGHT + MENU_PADDING,
+                    (i + 1) * regiao - MENU_PADDING,
+                    altura - MENU_PADDING)
+            for i, opcao in enumerate(self.opcoes)
+        }
+
+    def atualizar_selecao(self, ponto, largura, altura):
+        # O tempo real é independente do número de FPS da webcam.
+        if not self.visivel or ponto is None:
+            self.cancelar_selecao()
+            return
+        self.botoes = self.calcular_botoes(largura, altura)
+        opcao = self.detectar_botao(*ponto)
+        if opcao is None:
+            self.cancelar_selecao()
+            return
+        agora = time.monotonic()
+        if opcao != self.alvo:
+            self.alvo = opcao
+            self.inicio_selecao = agora
+            self.progresso = 0.0
+            return
+        self.progresso = min(1.0, (agora - self.inicio_selecao) / MENU_HOLD_SECONDS)
+        if self.progresso >= 1.0:
+            self.selecionar(opcao)
 
 
     # ======================================
@@ -205,26 +248,18 @@ class Menu:
         )
 
         # Dividir horizontalmente em três regiões
-        largura_regiao = frame_w // len(self.opcoes)
 
-        self.botoes.clear()
+        self.botoes = self.calcular_botoes(frame_w, frame_h)
 
         for index, opcao in enumerate(self.opcoes):
 
             # Limites de cada botão
-            x1 = index * largura_regiao + MENU_PADDING
-            x2 = (index + 1) * largura_regiao - MENU_PADDING
-
-            y1 = menu_y + MENU_PADDING
-            y2 = frame_h - MENU_PADDING
-
-            # Guardar as coordenadas para futuras interações
-            self.botoes[opcao] = (x1, y1, x2, y2)
+            x1, y1, x2, y2 = self.botoes[opcao]
 
             # Escolher a cor dependendo da seleção
             cor = (
                 MENU_SELECTED_COLOR
-                if self.selecionado == opcao
+                if self.alvo == opcao
                 else MENU_BUTTON_COLOR
             )
 
@@ -254,6 +289,11 @@ class Menu:
 
             if sprite is not None:
 
+                # Aumentar o ícone gradualmente durante a seleção.
+                if self.alvo == opcao:
+                    escala = 1.0 + 0.15 * self.progresso
+                    sprite = cv2.resize(sprite, None, fx=escala, fy=escala,
+                                        interpolation=cv2.INTER_NEAREST)
                 icon_h, icon_w = sprite.shape[:2]
 
                 # Centrar horizontalmente o ícone
@@ -267,6 +307,10 @@ class Menu:
                     icon_x,
                     icon_y
                 )
+
+            if self.alvo == opcao:
+                fim = x1 + int((x2 - x1) * self.progresso)
+                cv2.rectangle(frame, (x1, y1), (fim, y1 + 4), MENU_BORDER_COLOR, -1)
 
             # ==============================
             # DESENHAR O TEXTO
