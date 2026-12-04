@@ -1,359 +1,141 @@
-
-"""
-MENU.PY
-
-Responsável pela interface interativa do Tamagotchi.
-
-Conceitos para estudar:
-- Coordenadas espaciais
-- Divisão de regiões da imagem
-- Sobreposição de elementos gráficos
-- Deteção de colisão entre ponto e retângulo
-- Estados de interface
-"""
-
-import cv2
+"""Menu gestual: zonas de seleção, temporizador e desenho LCD."""
 import time
-
+import cv2
 from config import (
-    MENU_DIR,
-    MENU_HEIGHT,
-    MENU_PADDING,
-    MENU_ICON_SIZE,
-    MENU_BACKGROUND,
-    MENU_BUTTON_COLOR,
-    MENU_SELECTED_COLOR,
-    MENU_BORDER_COLOR,
-    MENU_ICONS,
-    MENU_HOLD_SECONDS,
-    LCD_MENU_ALPHA,
-    MENU_GRACE_SECONDS
+    MENU_DIR, MENU_HEIGHT, MENU_PADDING, MENU_ICON_SIZE,
+    MENU_BACKGROUND, MENU_BUTTON_COLOR, MENU_SELECTED_COLOR,
+    MENU_BORDER_COLOR, MENU_ICONS, MENU_HOLD_SECONDS,
+    LCD_MENU_ALPHA, MENU_GRACE_SECONDS,
 )
-
 from interface.renderer import load_sprite, overlay_rgba, painel_transparente
 
 
 class Menu:
-
     def __init__(self):
-        """
-        Inicializa os atributos do menu.
-        """
-
-        # O menu começa fechado
         self.visivel = False
-
-        # Lista das opções disponíveis
-        self.opcoes = list(MENU_ICONS.keys())
-
-        # Nenhuma opção selecionada inicialmente
-        self.selecionado = None
         self.modo = None
-        self.alvo = None
-        self.inicio_selecao = None
-        self.progresso = 0.0
-        self.ultima_posicao_valida = None
-
-        # Guardar as regiões dos botões
+        self.opcoes = list(MENU_ICONS)
         self.botoes = {}
-
-        # Guardar os sprites dos ícones
-        self.icones = {}
-
-        self.carregar_icones()
-
-
-    # ======================================
-    # CARREGAMENTO DOS ÍCONES
-    # ======================================
+        self.icones = self.carregar_icones()
+        self.cancelar_selecao()
 
     def carregar_icones(self):
-        """
-        Carrega e redimensiona as imagens
-        do menu apenas uma vez.
-        """
-
+        icones = {}
         for opcao, nome in MENU_ICONS.items():
-
             caminho = MENU_DIR / nome
-
-            if not caminho.exists():
-
-                print(f"Icone nao encontrado: {caminho}")
-
-                continue
-
-            sprite = load_sprite(caminho)
-
-            altura, largura = sprite.shape[:2]
-
-            # Ajustar o maior lado ao tamanho máximo,
-            # preservando as proporções da imagem.
-            escala = MENU_ICON_SIZE / max(altura, largura)
-
-            nova_largura = max(1, round(largura * escala))
-            nova_altura = max(1, round(altura * escala))
-
-            sprite = cv2.resize(
-                sprite,
-                (nova_largura, nova_altura),
-                interpolation=cv2.INTER_NEAREST
-            )
-
-            self.icones[opcao] = sprite
-
-
-    # ======================================
-    # VISIBILIDADE DO MENU
-    # ======================================
+            if caminho.exists():
+                sprite = load_sprite(caminho)
+                escala = MENU_ICON_SIZE / max(sprite.shape[:2])
+                tamanho = (max(1, round(sprite.shape[1] * escala)),
+                           max(1, round(sprite.shape[0] * escala)))
+                icones[opcao] = cv2.resize(sprite, tamanho, interpolation=cv2.INTER_NEAREST)
+        return icones
 
     def abrir(self):
-        if not self.visivel:
-            self.visivel = True
-
+        self.visivel = True
 
     def fechar(self):
-
-        if self.visivel:
-            self.visivel = False
-            self.selecionado = None
-            self.botoes.clear()
-            self.cancelar_selecao()
+        self.visivel = False
+        self.botoes.clear()
+        self.cancelar_selecao()
 
     def toggle(self):
-        """
-        Alterna entre aberto e fechado.
-        """
-
-        if self.visivel:
-            self.fechar()
-        else:
-            self.abrir()
-
+        self.fechar() if self.visivel else self.abrir()
 
     def altura_ocupada(self):
-        """
-        Devolve a altura ocupada pelo menu.
-
-        Permite ao Mametchi saber quanto espaço
-        está disponível para caminhar.
-        """
-
-        if self.visivel:
-            return MENU_HEIGHT
-
-        return 0
-
-    
-
-
-    # ======================================
-    # SELEÇÃO DE OPÇÕES
-    # ======================================
+        return MENU_HEIGHT if self.visivel else 0
 
     def selecionar(self, opcao):
-        """
-        Guarda a opção selecionada.
-        """
-
         if self.visivel and opcao in self.opcoes:
-
             self.modo = opcao
             print(f"Opcao selecionada: {opcao}")
             self.fechar()
 
+    def calcular_botoes(self, largura, altura):
+        # Cada botão ocupa um terço da largura, sem espaços mortos.
+        n = len(self.opcoes)
+        return {opcao: (i * largura // n, max(0, altura - MENU_HEIGHT),
+                        (i + 1) * largura // n - 1, altura - 1)
+                for i, opcao in enumerate(self.opcoes)}
 
     def detectar_botao(self, x, y):
-        """
-        Verifica se um ponto (x, y) está
-        dentro de algum dos botões.
-
-        x e y são as coordenadas
-        da ponta do dedo indicador.
-        """
-
         if not self.visivel:
             return None
-
-        for opcao, limites in self.botoes.items():
-
-            x1, y1, x2, y2 = limites
-
-            if x1 <= x <= x2 and y1 <= y <= y2:
-
-                return opcao
-
-        return None
-
+        return next((opcao for opcao, (x1, y1, x2, y2) in self.botoes.items()
+                     if x1 <= x <= x2 and y1 <= y <= y2), None)
 
     def cancelar_selecao(self):
         self.alvo = None
-        self.inicio_selecao = None
         self.progresso = 0.0
-        self.ultima_posicao_valida = None
-
-    def calcular_botoes(self, largura, altura):
-        # Cada opção ocupa um terço do visor, sem espaços mortos.
-        n = len(self.opcoes)
-        return {
-            opcao: (i * largura // n,
-                    max(0, altura - MENU_HEIGHT),
-                    (i + 1) * largura // n - 1,
-                    altura - 1)
-            for i, opcao in enumerate(self.opcoes)
-        }
+        self.ultimo_valido = None
+        self.pausado = False
 
     def atualizar_selecao(self, ponto, largura, altura):
-        # Pequenas falhas de tracking fazem a contagem parar, não recomeçar.
-        # Não confirmar uma opção enquanto o indicador estiver ausente.
         if not self.visivel:
             self.cancelar_selecao()
             return
         agora = time.monotonic()
         self.botoes = self.calcular_botoes(largura, altura)
         opcao = self.detectar_botao(*ponto) if ponto is not None else None
+        # Uma falha breve de tracking pausa a contagem; uma longa cancela.
         if opcao is None:
-            if (self.ultima_posicao_valida is not None and
-                    agora - self.ultima_posicao_valida > MENU_GRACE_SECONDS):
+            if self.ultimo_valido is not None and agora - self.ultimo_valido > MENU_GRACE_SECONDS:
                 self.cancelar_selecao()
-            return
-        if opcao != self.alvo:
-            self.alvo = opcao
-            self.inicio_selecao = agora
-            self.progresso = 0.0
-        elif self.ultima_posicao_valida is not None:
-            intervalo = agora - self.ultima_posicao_valida
-            if intervalo > MENU_GRACE_SECONDS:
-                self.inicio_selecao = agora
-                self.progresso = 0.0
             else:
-                # Limitar a contribuição de cada frame; evitar saltos após falhas.
-                self.progresso = min(1.0, self.progresso + min(intervalo, 0.10) / MENU_HOLD_SECONDS)
-        self.ultima_posicao_valida = agora
+                self.pausado = True
+            return
+        if opcao != self.alvo or self.ultimo_valido is None or agora - self.ultimo_valido > MENU_GRACE_SECONDS:
+            self.alvo, self.progresso = opcao, 0.0
+        elif not self.pausado:
+            self.progresso = min(1.0, self.progresso + (agora - self.ultimo_valido) / MENU_HOLD_SECONDS)
+        self.ultimo_valido, self.pausado = agora, False
         if self.progresso >= 1.0:
             self.selecionar(opcao)
 
-
-    # ======================================
-    # DESENHAR O MENU
-    # ======================================
+    def update(self, evento, ponto, largura, altura):
+        # Ações discretas: só reagem a um gesto confirmado e novo.
+        if evento == "FIST":
+            self.abrir()
+        elif evento == "OPEN_HAND":
+            self.fechar()
+        self.atualizar_selecao(ponto, largura, altura)
 
     def draw(self, frame):
-        """
-        Desenha todos os elementos do menu
-        sobre a imagem da webcam.
-        """
-
         if not self.visivel:
             return frame
-
-        frame_h, frame_w = frame.shape[:2]
-
-        # Coordenada vertical onde começa o menu
-        menu_y = frame_h - MENU_HEIGHT
-
-        # Desenhar o fundo da barra inferior
-        painel_transparente(frame, 0, menu_y, frame_w, frame_h,
-                            MENU_BACKGROUND, LCD_MENU_ALPHA)
-        cv2.line(frame, (0, menu_y), (frame_w - 1, menu_y), MENU_BORDER_COLOR, 2)
-
-        # Dividir horizontalmente em três regiões
-
-        self.botoes = self.calcular_botoes(frame_w, frame_h)
-
-        for index, opcao in enumerate(self.opcoes):
-
-            # Limites de cada botão
-            x1, y1, x2, y2 = self.botoes[opcao]
-            # O desenho tem margem; a zona de interação continua inteira.
-            x1 += MENU_PADDING
-            x2 -= MENU_PADDING
-            y1 += MENU_PADDING
-            y2 -= MENU_PADDING
-
-            # Escolher a cor dependendo da seleção
-            cor = (
-                MENU_SELECTED_COLOR
-                if self.alvo == opcao
-                else MENU_BUTTON_COLOR
-            )
-
-            # Fundo do botão
-            painel_transparente(frame, x1, y1, x2 + 1, y2 + 1,
-                                cor, 0.65 if self.alvo == opcao else 0.18)
-
-            # Contorno do botão
-            cv2.rectangle(
-                frame,
-                (x1, y1),
-                (x2, y2),
-                MENU_BORDER_COLOR,
-                2 if self.alvo == opcao else 1
-            )
-
-            # ==============================
-            # DESENHAR O ÍCONE
-            # ==============================
-
-            sprite = self.icones.get(opcao)
-
-            if sprite is not None:
-
-                # Aumentar o ícone gradualmente durante a seleção.
-                if self.alvo == opcao:
-                    escala = 1.0 + 0.15 * self.progresso
-                    sprite = cv2.resize(sprite, None, fx=escala, fy=escala,
-                                        interpolation=cv2.INTER_NEAREST)
-                icon_h, icon_w = sprite.shape[:2]
-
-                # Centrar horizontalmente o ícone
-                icon_x = (x1 + x2 - icon_w) // 2
-
-                icon_y = y1 + max(8, (y2 - y1 - 40 - icon_h) // 2)
-
-                frame = overlay_rgba(
-                    frame,
-                    sprite,
-                    icon_x,
-                    icon_y
-                )
-
-            if self.alvo == opcao:
-                fim = x1 + int((x2 - x1) * self.progresso)
-                cv2.rectangle(frame, (x1, y1), (fim, y1 + 4), MENU_BORDER_COLOR, -1)
-
-            # ==============================
-            # DESENHAR O TEXTO
-            # ==============================
-
-            fonte = cv2.FONT_HERSHEY_SIMPLEX
-
-            (text_w, text_h), _ = cv2.getTextSize(
-                opcao,
-                fonte,
-                0.5,
-                1
-            )
-
-            # Centrar o texto no botão
-            text_x = (x1 + x2 - text_w) // 2
-            text_y = y2 - 28
-
-            cv2.putText(
-                frame,
-                opcao,
-                (text_x, text_y),
-                fonte,
-                0.5,
-                MENU_BORDER_COLOR,
-                1,
-                cv2.LINE_AA
-            )
-
-            # Instrução curta e feedback visível por baixo do nome.
-            dica = (f"{int(self.progresso * 100)}%" if self.alvo == opcao else "POINT 4s")
-            (tw, _), _ = cv2.getTextSize(dica, fonte, 0.4, 1)
-            cv2.putText(frame, dica, ((x1 + x2 - tw) // 2, y2 - 10),
-                        fonte, 0.4, MENU_BORDER_COLOR, 1, cv2.LINE_AA)
-
+        h, w = frame.shape[:2]
+        topo = max(0, h - MENU_HEIGHT)
+        painel_transparente(frame, 0, topo, w, h, MENU_BACKGROUND, LCD_MENU_ALPHA)
+        cv2.line(frame, (0, topo), (w - 1, topo), MENU_BORDER_COLOR, 2)
+        self.botoes = self.calcular_botoes(w, h)
+        for opcao, limites in self.botoes.items():
+            self.desenhar_botao(frame, opcao, limites)
         return frame
+
+    def desenhar_botao(self, frame, opcao, limites):
+        x1, y1, x2, y2 = limites
+        x1, y1 = x1 + MENU_PADDING, y1 + MENU_PADDING
+        x2, y2 = x2 - MENU_PADDING, y2 - MENU_PADDING
+        ativo = self.alvo == opcao
+        cor = MENU_SELECTED_COLOR if ativo else MENU_BUTTON_COLOR
+        painel_transparente(frame, x1, y1, x2 + 1, y2 + 1, cor, 0.65 if ativo else 0.18)
+        cv2.rectangle(frame, (x1, y1), (x2, y2), MENU_BORDER_COLOR, 2 if ativo else 1)
+        sprite = self.icones.get(opcao)
+        if sprite is not None:
+            escala = 1 + 0.15 * self.progresso if ativo else 1
+            sprite = cv2.resize(sprite, None, fx=escala, fy=escala, interpolation=cv2.INTER_NEAREST)
+            ih, iw = sprite.shape[:2]
+            overlay_rgba(frame, sprite, (x1 + x2 - iw) // 2, y1 + max(8, (y2 - y1 - 40 - ih) // 2))
+        if ativo:
+            fim = x1 + int((x2 - x1) * self.progresso)
+            cv2.rectangle(frame, (x1, y1), (fim, y1 + 4), MENU_BORDER_COLOR, -1)
+        self.texto_centrado(frame, opcao, x1, x2, y2 - 28, 0.5)
+        dica = f"{int(self.progresso * 100)}%" if ativo else f"POINT {MENU_HOLD_SECONDS:g}s"
+        self.texto_centrado(frame, dica, x1, x2, y2 - 10, 0.4)
+
+    @staticmethod
+    def texto_centrado(frame, texto, x1, x2, y, escala):
+        fonte = cv2.FONT_HERSHEY_SIMPLEX
+        (w, _), _ = cv2.getTextSize(texto, fonte, escala, 1)
+        cv2.putText(frame, texto, ((x1 + x2 - w) // 2, y), fonte,
+                    escala, MENU_BORDER_COLOR, 1, cv2.LINE_AA)

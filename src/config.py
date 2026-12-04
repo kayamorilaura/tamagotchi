@@ -1,60 +1,34 @@
-
-"""
-CONFIG.PY
-
-Centraliza as configurações da aplicação.
-Não contém lógica de execução.
-"""
-
 from pathlib import Path
 
-
 # CAMINHOS DO PROJETO
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-SPRITES_DIR = BASE_DIR / "art" / "sprites" / "mametchi"
-
+BASE_DIR = Path(__file__).resolve().parent.parent #caminho absoluto da raiz do projeto
+SPRITES_DIR = BASE_DIR / "art" / "sprites" / "mametchi" #caminhos para as sprites
 
 # CONFIGURAÇÕES DA JANELA
-
 WINDOW_NAME = "Tamagotchi"
 CAMERA_INDEX = 0
 
-
 # CONFIGURAÇÕES VISUAIS
-
 ALTURA_DESEJADA = 200
 MARGEM = 20
 
-# Mostrar o retângulo da deteção facial
-# True = mostrar | False = esconder
-DEBUG_FACE = False
-
-
 # CONFIGURAÇÕES DO MOVIMENTO
-
 VELOCIDADE = 80          # Pixels por segundo
 SWITCH_INTERVAL = 0.35   # Intervalo entre os passos
 DURACAO_VIRAGEM = 0.5    # Duração da pose lateral
 
 
 # COMPORTAMENTO COM O UTILIZADOR
-
 SEGUIR_UTILIZADOR = True
-
 DISTANCIA_TOLERANCIA = 40  # Distância para parar
 DISTANCIA_RETORNO = 60     # Distância para voltar a seguir
-
-DURACAO_FELICIDADE = 1.7   # Segundos de felicidade
+DURACAO_FELICIDADE = 1.2   # Segundos de felicidade
 TEMPO_PERDER_ROSTO = 0.8   # Tolerância a falhas de deteção
-
-INTERVALO_PISCAR = 4.0
-DURACAO_PISCAR = 0.2
+INTERVALO_PISCAR = 4.0    
+DURACAO_PISCAR = 0.2      
 
 
 # SPRITES DO MAMETCHI
-
 FRAME_NAMES = [
     "mametchi_01.png",
     "mametchi_02.png"
@@ -71,6 +45,7 @@ SPRITE_FELIZ = "mametchi_08.png"
 # CONFIGURAÇÕES DO MENU
 # ==========================================
 
+#Constrói o caminho da pasta que contém os recursos processados do menu
 MENU_DIR = BASE_DIR / "art" / "sprites" / "menu_processado"
 
 # Altura da barra inferior
@@ -99,7 +74,7 @@ MENU_ICONS = {
 # CONFIGURAÇÕES DAS NECESSIDADES
 # ==========================================
 
-# !!! ALTERAR PARA TRUE DURANTE A APRESENTAÇÃO !!!
+# !!! ALTERAR PARA TRUE DURANTE A APRESENTAÇÃO FINAL!!!
 MODO_DEMONSTRACAO = False
 
 # Duração padrão configurável pelo utilizador
@@ -122,22 +97,27 @@ INTERVALO_LOG_NECESSIDADES = 5
 # ==========================================
 # DETEÇÃO DAS MÃOS
 # ==========================================
-
+#Constrói o caminho da pasta que contém os modelos de deteção.
 MODELS_DIR = BASE_DIR / "models"
 
+#Indica o ficheiro específico do modelo MediaPipe usado para detetar e identificar pontos das mãos.
 HAND_MODEL_PATH = MODELS_DIR / "hand_landmarker.task"
 
-DEBUG_HAND = True 
+DEBUG_HAND = True
 
 MAX_HANDS = 1
 
 HAND_DETECTION_CONFIDENCE = 0.6
 HAND_TRACKING_CONFIDENCE = 0.6
 
+# Mostrar o retângulo da deteção facial
+DEBUG_FACE = False
+
 # ==========================================
 # VALIDAÇÃO TEMPORAL DOS GESTOS
 # ==========================================
 
+#Um gesto só será considerado válido depois de permanecer estável durante 5 frames consecutivos.
 GESTURE_STABLE_FRAMES = 5
 
 # DETEÇÃO FACIAL - MediaPipe Tasks
@@ -145,14 +125,15 @@ FACE_MODEL_PATH = MODELS_DIR / "blaze_face_short_range.tflite"
 FACE_DETECTION_CONFIDENCE = 0.6
 
 # Tempo de permanência do indicador sobre uma opção
-MENU_HOLD_SECONDS = 4.0
+MENU_HOLD_SECONDS = 1.0
+MENU_GRACE_SECONDS = 0.35
 
 # ==========================================
 # VISOR LCD - cores BGR
 # ==========================================
-LCD_LIGHT = (145, 190, 177)
-LCD_DARK = (30, 65, 47)
-LCD_STRENGTH = 0.46  # intensidade do filtro verde (0 a 1)
-LCD_MENU_ALPHA = 0.28
+LCD_LIGHT = (190, 210, 195)
+LCD_DARK = (40, 60, 40)
+
+LCD_STRENGTH = 0.15
+LCD_MENU_ALPHA = 0.15
 LCD_WAVES = True
-MENU_GRACE_SECONDS = 0.25  # tolerância a pequenas falhas do indicador

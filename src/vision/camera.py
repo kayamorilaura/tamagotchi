@@ -1,10 +1,4 @@
-
-"""
-CAMERA.PY
-
-Responsável pela captura das imagens da webcam.
-"""
-
+#captura das frames
 import cv2
 from config import CAMERA_INDEX
 

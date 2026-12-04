@@ -1,16 +1,5 @@
-"""
-HAND_DETECTION.PY
-
-Responsável pela deteção e representação
-dos pontos anatómicos da mão.
-
-Conceitos para estudar:
-- Landmarks
-- Coordenadas normalizadas
-- Conversão BGR para RGB
-- Tracking temporal
-- Transformação de coordenadas
-"""
+#MediaPipe TASKS
+#21 landmarks
 
 import time
 import cv2
@@ -27,13 +16,13 @@ from config import (
 class HandDetector:
 
     def __init__(self):
-
+        # Inicialização
         options = mp.tasks.vision.HandLandmarkerOptions(
             base_options=mp.tasks.BaseOptions(
-                model_asset_path=str(HAND_MODEL_PATH)
+                model_asset_path=str(HAND_MODEL_PATH) # Caminho para o modelo .task
             ),
-            running_mode=mp.tasks.vision.RunningMode.VIDEO,
-            num_hands=MAX_HANDS,
+            running_mode=mp.tasks.vision.RunningMode.VIDEO, # Processamento de uma sequência de imagens
+            num_hands=MAX_HANDS, # Número máximo de mãos
             min_hand_detection_confidence=HAND_DETECTION_CONFIDENCE,
             min_tracking_confidence=HAND_TRACKING_CONFIDENCE
         )
@@ -119,29 +108,36 @@ class HandDetector:
             (0, 17)
         ]
 
+        # Desenhar as ligações entre as articulações
         for inicio, fim in ligacoes:
 
             cv2.line(
                 frame,
                 pontos[inicio],
                 pontos[fim],
-                (180, 215, 180),
-                2
+                (0, 0, 0),
+                3
             )
 
+            cv2.line(
+                frame,
+                pontos[inicio],
+                pontos[fim],
+                (255, 255, 255),
+                1
+            )
+
+        # Desenhar os 21 landmarks
         for index, ponto in enumerate(pontos):
 
-            cor = (
-                (0, 215, 255)
-                if index == 8
-                else (100, 220, 100)
-            )
+            raio = 6 if index == 8 else 4
 
-            cv2.circle(frame, ponto, 5, cor, -1)
+            # Contorno preto
+            cv2.circle(frame, ponto, raio, (0, 0, 0), -1)
 
-        return frame
+            # Interior branco
+            cv2.circle(frame, ponto, raio - 2, (255, 255, 255), -1)
 
 
     def close(self):
-
         self.detector.close()
