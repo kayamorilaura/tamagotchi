@@ -1,17 +1,4 @@
-
-"""
-RENDERER.PY
-
-Responsável pelo processamento e desenho das imagens.
-
-Conceitos para estudar:
-- Matrizes de pixels
-- RGB, BGR e RGBA
-- Nearest Neighbor
-- Clipping
-- Alpha Blending
-"""
-
+# Responsável por imprimir e redimensionar e desenho das imagens.
 from pathlib import Path
 import cv2
 import numpy as np
@@ -19,11 +6,8 @@ from PIL import Image
 
 
 def load_sprite(path: Path) -> np.ndarray:
-    """
-    Abre uma imagem PNG e transforma-a
-    numa matriz NumPy com quatro canais RGBA.
-    """
-
+    #Abre uma imagem PNG e transforma-a
+    #numa matriz NumPy com quatro canais RGBA.
     with Image.open(path) as img:
         return np.array(img.convert("RGBA"))
 
@@ -47,7 +31,7 @@ def resize_sprite(sprite, altura_desejada):
     return cv2.resize(
         sprite,
         (nova_largura, altura_desejada),
-        interpolation=cv2.INTER_NEAREST
+        interpolation=cv2.INTER_NEAREST # Quadrados definidos
     )
 
 
@@ -58,7 +42,7 @@ def overlay_rgba(
     y: int
 ):
     """
-    Sobrepõe um sprite transparente à webcam.
+    Sobrepõe um sprite à webcam.
 
     background_bgr: imagem da webcam
     sprite_rgba: imagem do personagem
@@ -113,13 +97,10 @@ def overlay_rgba(
 
     sp_crop = sprite_bgr.astype(np.float32)
 
-    # ALPHA BLENDING - ESTUDAR!
-    #
+    # ALPHA BLENDING = Resultado = alpha * sprite + (1 - alpha) * fundo
     # alpha = 0 -> completamente transparente
     # alpha = 1 -> completamente opaco
-    #
-    # Resultado = alpha * sprite
-    #           + (1 - alpha) * fundo
+
 
     blended = (
         alpha * sp_crop + (1 - alpha) * bg_crop

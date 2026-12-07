@@ -1,4 +1,4 @@
-"""Composição da cena: os desenhos não alteram a imagem usada na inferência."""
+#Composição da cena: os desenhos não alteram a imagem usada na inferência.
 import cv2
 from config import DEBUG_FACE, DEBUG_HAND
 from interface.renderer import aplicar_lcd, draw_lcd_hud

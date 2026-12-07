@@ -1,4 +1,4 @@
-"""Menu gestual: zonas de seleção, temporizador e desenho LCD."""
+#Menu gestual: zonas de seleção, temporizador e desenho LCD do menu
 import time
 import cv2
 from config import (
