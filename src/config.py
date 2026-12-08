@@ -89,6 +89,16 @@ TAXA_HIGIENE = 0.7
 TAXA_FELICIDADE = 0.5
 
 # ==========================================
+# CONFIGURAÇÃO MODO FEEDING
+# ==========================================
+
+SPRITE_HUNGRY = "mametchi_06.png"   # Muda para animação de boca aberta
+SPRITE_THANK_YOU = "mametchi_09.png"
+DISTANCIA_ABRIR_BOCA = 100          # Distància para parar e abrir a boca 
+DISTANCIA_COMER = 30                
+DURACAO_THANK_YOU = 2.0
+
+# ==========================================
 # CONFIGURAÇÕES DOS LOGS
 # ==========================================
 

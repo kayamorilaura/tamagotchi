@@ -36,11 +36,23 @@ class GestureRecognizer:
 
         return angulo >= limite
 
+    def calcular_distancia(self, a, b):
+        return np.linalg.norm(np.asarray(a, float) - b)
+        #calcula a magnitude do vetor que resulta da subtração dos dois pontos.
 
     def reconhecer(self, pontos):
 
         if pontos is None or len(pontos) != 21:
             return "NONE"
+
+        distancia_pinca = self.calcular_distancia(pontos[4], pontos[8])
+        tamanho_mao = self.calcular_distancia(pontos[0], pontos[9])
+
+        if tamanho_mao > 0:
+            proporcao = distancia_pinca / tamanho_mao
+
+            if proporcao < 0.25:
+                return "PINCH"
 
         # O indicador tem uma tolerância maior
         indicador = self.dedo_estendido(

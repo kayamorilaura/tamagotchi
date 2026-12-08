@@ -11,6 +11,7 @@ from pet.pet import Mametchi
 from interface.menu import Menu
 from interface.scene import renderizar
 from utils.log import log_gesto
+from pet.feeding import Feeding
 
 
 def main():
@@ -24,6 +25,7 @@ def main():
         hand = HandDetector()
         recursos.callback(hand.close)
         gestures, pet, menu = GestureRecognizer(), Mametchi(), Menu()
+        feeding = Feeding()
 
         while True:
             # 1. Capturar um frame da webcam.
@@ -53,6 +55,14 @@ def main():
             estavel: gesto confirmado ao longo de vários frames.
             evento: ação ou evento produzido pelo gesto.
             """
+            pinca = None
+
+            if bruto == "PINCH" and estavel == "PINCH":
+                x = (pontos[4][0] + pontos[8][0]) // 2 
+                y = (pontos[4][1] + pontos[8][1]) // 2
+            # Divisão inteira para calcular o ponto médio 
+            # entre os landmarks do polegar e do indicador
+                pinca = (x, y)
 
             if evento is not None:
                 log_gesto(evento) # Registra um novo gesto confirmado
@@ -65,8 +75,45 @@ def main():
             menu.update(evento, ponto, w, h)
 
             # 4. Atualizar o animal e desenhar a cena final.
-            pet.update(w, h, rosto_x, menu.altura_ocupada())
+            alvo_x = rosto_x
+            boca_aberta = False
+
+            if menu.modo == "FEED":
+                feeding.update(pinca)
+
+                if feeding.agarrado:
+                    alvo_x = feeding.x
+                    boca_aberta = feeding.perto_boca(pet.get_boca())
+
+            pet.update(
+                w, h,
+                alvo_x,
+                menu.altura_ocupada(),
+                boca_aberta
+            )
+
+            if menu.modo == "FEED":
+                if feeding.chegou_boca(pet.get_boca()):
+
+                    pet.comer()
+
+                    feeding.agarrado = False
+                    feeding.x = 100
+                    feeding.y = 100
+
+                    menu.modo = None
+
+                    print("Mametchi comeu!")
+
+            pet.update(w, h, alvo_x, menu.altura_ocupada())
             frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto)
+            #4.1 FEED 
+            if menu.modo == "FEED":
+                 frame = feeding.draw(frame)
+            if pinca is not None:
+                cv2.circle(frame, pinca, 12, (0, 255, 0), 2)
+
+        
             cv2.imshow(WINDOW_NAME, frame)
             # Encerrar a aplicação
             if cv2.waitKey(1) & 0xFF == ord("q"):

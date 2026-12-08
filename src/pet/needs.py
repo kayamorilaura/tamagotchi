@@ -12,6 +12,9 @@ class Needs:
         self.saciedade = self.higiene = self.felicidade = 100.0
         self.ultimo_log = agora
 
+    def alimentar(self, quantidade=25):
+        self.saciedade = min(100, self.saciedade + quantidade)
+
     def update(self, dt, agora):
         # Diminuir proporcionalmente ao tempo, não ao número de frames.
         duracao = (DURACAO_DEMONSTRACAO_SEGUNDOS if MODO_DEMONSTRACAO
