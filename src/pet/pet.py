@@ -1,6 +1,6 @@
 """Mametchi: coordena movimento, animação e necessidades por composição."""
 import time
-from config import MARGEM, DURACAO_THANK_YOU
+from config import MARGEM, DURACAO_THANK_YOU, DURACAO_MASTIGACAO
 from interface.renderer import overlay_rgba
 from pet.movement import Movement
 from pet.animation import Animation
@@ -15,7 +15,7 @@ class Mametchi:
         self.necessidades = Needs(agora)
         self.tempo_anterior = agora
         self.y = 0
-        self.agradecer_ate = 0.0
+        self.mastigar_ate = self.agradecer_ate = 0.0
 
     # Propriedades para manter a interface utilizada pelo HUD.
     @property
@@ -34,16 +34,20 @@ class Mametchi:
     def felicidade(self):
         return self.necessidades.felicidade
 
+    def ocupado(self):
+        return time.monotonic() < self.agradecer_ate
+
     def comer(self):
+        if self.ocupado():
+            return
+        agora = time.monotonic()
         self.necessidades.alimentar(25)
-
-        self.agradecer_ate = (
-            time.monotonic() + DURACAO_THANK_YOU
-        )
-
-        self.movimento.estado = "THANK_YOU"
-        self.animacao.sprite = self.animacao.thank_you
-        # O ciclo principal continua normalmente; o temporizador é verificado a cada frame.
+        self.mastigar_ate = agora + DURACAO_MASTIGACAO
+        self.agradecer_ate = self.mastigar_ate + DURACAO_THANK_YOU
+        self.movimento.estado = "EATING"
+        self.animacao.inicio_mastigacao = agora
+        self.animacao.update(self.movimento, agora)
+        # O ciclo principal continua normalmente, sem time.sleep().
 
     def get_boca(self):
         altura = self.animacao.sprite.shape[0]
@@ -59,8 +63,11 @@ class Mametchi:
         self.tempo_anterior = agora
 
         self.necessidades.update(dt, agora)
-        if agora < self.agradecer_ate:
-            self.movimento.estado = "THANK_YOU" # Movimento suspenso!
+        # Suspender o movimento durante a mastigação e o agradecimento.
+        if agora < self.mastigar_ate:
+            self.movimento.estado = "EATING"
+        elif agora < self.agradecer_ate:
+            self.movimento.estado = "THANK_YOU"
 
         else:
             self.movimento.update(

@@ -51,7 +51,7 @@ def main():
             menu.update(evento, ponto, w, h)
 
             # 4. Atualizar o pet uma única vez e concluir a interação.
-            alvo_x, boca_aberta = feeding.preparar(menu.modo, pinca, pet, rosto_x)
+            alvo_x, boca_aberta = feeding.preparar(menu.modo, pinca, pet, rosto_x, w, h)
             pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta)
             if feeding.concluir(menu.modo, pet):
                 menu.modo = None

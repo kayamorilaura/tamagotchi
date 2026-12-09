@@ -1,17 +1,47 @@
-"""Alimentação: agarrar, transportar e entregar a comida ao Mametchi."""
+"""Alimentação: escolher, agarrar, transportar e entregar a comida."""
 from math import hypot
+from random import choice
 import cv2
-from config import DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER
+import numpy as np
+from config import DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER, TAMANHO_COMIDA
+from interface.renderer import overlay_rgba
+
+# Pixel art original: cada letra representa uma cor RGBA; o ponto é transparente.
+PALETA = {
+    ".": (0, 0, 0, 0), "k": (83, 48, 47, 255),
+    "r": (231, 66, 83, 255), "p": (255, 139, 145, 255),
+    "g": (75, 156, 80, 255), "y": (255, 219, 97, 255),
+    "w": (255, 247, 225, 255), "b": (185, 123, 73, 255),
+    "d": (103, 65, 44, 255),
+}
+ALIMENTOS = {
+    "morango": ("..g.g...", "...gg...", ".krrrrk.", "kprryrrk",
+                "kryrryrk", ".krryrk.", "..krrk..", "...kk..."),
+    "onigiri": ("...kk...", "..kwwk..", "..kwwk..", ".kwwwwk.",
+                ".kwddwk.", "kwwddwwk", "kwwddwwk", ".kkkkkk."),
+    "bolacha": ("..kkkk..", ".kbybbk.", "kbbdbbyk", "kbybbbkk",
+                "kbbdbbbk", "kbbbdybk", ".kbbbbk.", "..kkkk.."),
+}
 
 
 class Feeding:
     def __init__(self):
-        self.raio = 20
+        # Converter as matrizes de cores em sprites, uma única vez.
+        self.sprites = {
+            nome: cv2.resize(
+                np.array([[PALETA[c] for c in linha] for linha in desenho],
+                         dtype=np.uint8),
+                (TAMANHO_COMIDA, TAMANHO_COMIDA), interpolation=cv2.INTER_NEAREST
+            ) for nome, desenho in ALIMENTOS.items()
+        }
+        self.raio = TAMANHO_COMIDA // 2
         self.reset()
 
     def reset(self):
         self.x, self.y = 100, 100
         self.agarrado = False
+        self.ativo = False
+        self.sprite = None
 
     def distancia(self, ponto):
         # Distância euclidiana entre a comida e outro ponto do frame.
@@ -32,17 +62,25 @@ class Feeding:
         if self.agarrado:
             self.x, self.y = pinca
 
-    def preparar(self, modo, pinca, pet, rosto_x):
+    def preparar(self, modo, pinca, pet, rosto_x, w, h):
+        if modo != "FEED" or pet.ocupado():
+            self.reset()
+            return rosto_x, False
+        if not self.ativo:
+            # Nasce a 20% da largura e 30% da altura, abaixo do HUD.
+            self.x = min(max(self.raio, int(w * 0.2)), max(self.raio, w - self.raio))
+            self.y = min(max(68 + self.raio, int(h * 0.3)), max(self.raio, h - self.raio))
+            self.sprite = choice(list(self.sprites.values()))
+            self.ativo = True
         # Antes do movimento: escolher o alvo e verificar a abertura da boca.
-        if modo == "FEED":
-            self.update(pinca)
-            if self.agarrado:
-                return self.x, self.perto_boca(pet.get_boca())
+        self.update(pinca)
+        if self.agarrado:
+            return self.x, self.perto_boca(pet.get_boca())
         return rosto_x, False
 
     def concluir(self, modo, pet):
         # Depois do movimento: confirmar o contacto com a boca atual.
-        if modo == "FEED" and self.chegou_boca(pet.get_boca()):
+        if modo == "FEED" and self.ativo and self.chegou_boca(pet.get_boca()):
             pet.comer()
             self.reset()
             print("Mametchi comeu!")
@@ -50,5 +88,6 @@ class Feeding:
         return False
 
     def draw(self, frame):
-        cv2.circle(frame, (self.x, self.y), self.raio, (0, 0, 255), -1)
+        if self.sprite is not None:
+            return overlay_rgba(frame, self.sprite, self.x - self.raio, self.y - self.raio)
         return frame

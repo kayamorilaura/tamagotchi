@@ -39,3 +39,9 @@ Foi utilizado ChatGPT como apoio à aprendizagem, compreensão dos algoritmos, d
 Na revisão visual, o ChatGPT também gerou alterações em renderer.py (filtro LCD, composição e HUD), menu.py (zonas e transparência), config.py e main.py. As alterações visuais precisam de validação local. O tempo de seleção mantém-se em quatro segundos de progresso; pequenas falhas podem prolongar a seleção.
 
 Na refatoração seguinte, o ChatGPT apoiou a reorganização de src/main.py, src/vision/gestures.py, src/pet/feeding.py, src/pet/animation.py, src/pet/pet.py e src/interface/scene.py. O objetivo foi separar responsabilidades e reduzir duplicações, mantendo o comportamento da alimentação e a estrutura de pastas. A validação com webcam e a revisão do código ficam a cargo da estudante.
+
+## Alimentação — melhoria visual
+
+Feed apresenta aleatoriamente morango, onigiri ou bolacha, desenhados por matrizes RGBA de 8 × 8 pixels e ampliados por vizinho mais próximo. A comida nasce em coordenadas relativas à resolução. Ao tocar na boca, a saciedade aumenta uma vez, o Mametchi mastiga durante 1,5 s e agradece durante 2 s, sem bloquear a webcam. A mastigação reutiliza dois sprites existentes.
+
+Nesta etapa, ChatGPT apoiou a implementação em src/pet/feeding.py, src/pet/pet.py, src/pet/animation.py, src/config.py e src/main.py, incluindo as matrizes de pixel art. A aparência e a interação devem ser validadas localmente.

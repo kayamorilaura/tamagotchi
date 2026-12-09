@@ -2,7 +2,8 @@
 from config import (
     SPRITES_DIR, FRAME_NAMES, SPRITE_ESQUERDA, SPRITE_DIREITA,
     SPRITE_IDLE, SPRITE_FELIZ, ALTURA_DESEJADA, SWITCH_INTERVAL,
-    INTERVALO_PISCAR, DURACAO_PISCAR, SPRITE_HUNGRY, SPRITE_THANK_YOU
+    INTERVALO_PISCAR, DURACAO_PISCAR, SPRITE_HUNGRY, SPRITE_THANK_YOU,
+    INTERVALO_MASTIGACAO
 )
 from interface.renderer import load_sprite, resize_sprite
 
@@ -40,6 +41,9 @@ class Animation:
         # Calcular a largura máxima
         self.largura = max(sprite.shape[1] for sprite in todos)
 
+        # Alternar a boca aberta com o sprite normal durante a mastigação.
+        self.mastigacao = [self.hungry, self.caminhada[0]]
+        self.inicio_mastigacao = agora
         self.indice = 0
         self.ultimo_switch = agora
         self.sprite = self.caminhada[0]
@@ -48,6 +52,10 @@ class Animation:
         estado = movimento.estado
         if estado == "TURNING":
             self.sprite = self.esquerda if movimento.direcao == -1 else self.direita
+        elif estado == "EATING":
+            # O índice depende do tempo decorrido, não da velocidade da webcam.
+            indice = int((agora - self.inicio_mastigacao) / INTERVALO_MASTIGACAO)
+            self.sprite = self.mastigacao[indice % len(self.mastigacao)]
         elif estado in self.sprites:
             self.sprite = self.sprites[estado]
         elif estado == "IDLE":

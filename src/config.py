@@ -97,6 +97,9 @@ SPRITE_THANK_YOU = "mametchi_09.png"
 DISTANCIA_ABRIR_BOCA = 100          # Distància para parar e abrir a boca 
 DISTANCIA_COMER = 30                
 DURACAO_THANK_YOU = 2.0
+TAMANHO_COMIDA = 40                 # Largura e altura do sprite em pixels
+DURACAO_MASTIGACAO = 1.5             # Segundos a mastigar
+INTERVALO_MASTIGACAO = 0.15          # Tempo entre imagens
 
 # ==========================================
 # CONFIGURAÇÕES DOS LOGS
