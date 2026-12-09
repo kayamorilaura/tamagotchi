@@ -205,19 +205,36 @@ def draw_lcd_hud(frame, mametchi, menu):
     escala = min(0.65, w / 700)
     cv2.putText(frame, "TAMAGOTCHI", (14, 25), fonte, escala, LCD_DARK, 2)
     estado = f"{mametchi.estado} / {menu.modo or 'IDLE'}"
-    cv2.putText(frame, estado, (14, 43), fonte, min(0.43, escala), LCD_DARK, 1)
-    # As barras mostram os valores reais do sistema de necessidades.
-    itens = [("FOOD", mametchi.saciedade), ("CLEAN", mametchi.higiene),
-             ("FUN", mametchi.felicidade)]
+
+    # As barras mostram os valores reais das necessidades.
+    itens = [
+        ("FOOD", mametchi.saciedade),
+        ("CLEAN", mametchi.higiene),
+        ("FUN", mametchi.felicidade)
+    ]
+
     largura = max(1, (w - 30) // 3)
+
     for i, (nome, valor) in enumerate(itens):
         x = 14 + i * largura
-        cv2.putText(frame, nome, (x, 59), fonte, 0.35, LCD_DARK, 1)
-        inicio = x + 43
+
+        # Mostrar o nome e a percentagem da necessidade.
+        texto = f"{nome} {valor:.0f}%"
+        cv2.putText(frame, texto, (x, 59), fonte, 0.35, LCD_DARK, 1)
+
+        # Calcular a largura do texto para posicionar a barra.
+        (largura_texto, _), _ = cv2.getTextSize(texto, fonte, 0.35, 1)
+
+        inicio = x + largura_texto + 8
         fim = x + largura - 8
+
         if fim > inicio:
             cv2.rectangle(frame, (inicio, 50), (fim, 59), LCD_DARK, 1)
+
             cheio = int((fim - inicio - 2) * max(0, min(100, valor)) / 100)
+
             if cheio > 0:
-                cv2.rectangle(frame, (inicio + 1, 51), (inicio + cheio, 58), LCD_DARK, -1)
+                cv2.rectangle(frame, (inicio + 1, 51),
+                              (inicio + cheio, 58), LCD_DARK, -1)
+
     return frame

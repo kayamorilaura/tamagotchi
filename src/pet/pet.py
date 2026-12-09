@@ -37,11 +37,11 @@ class Mametchi:
     def ocupado(self):
         return time.monotonic() < self.agradecer_ate
 
-    def comer(self):
+    def comer(self, valor_nutricional=25):
         if self.ocupado():
             return
         agora = time.monotonic()
-        self.necessidades.alimentar(25)
+        self.necessidades.alimentar(valor_nutricional) # receber quantidades diferentes de alimento
         self.mastigar_ate = agora + DURACAO_MASTIGACAO
         self.agradecer_ate = self.mastigar_ate + DURACAO_THANK_YOU
         self.movimento.estado = "EATING"
@@ -49,13 +49,17 @@ class Mametchi:
         self.animacao.update(self.movimento, agora)
         # O ciclo principal continua normalmente, sem time.sleep().
 
-    def get_boca(self):
-        altura = self.animacao.sprite.shape[0]
+    def get_boca(self): # Altura da boca no sprite
+        altura, largura = self.animacao.sprite.shape[:2]
 
-        x = self.movimento.x + self.animacao.largura / 2
-        y = self.y + altura * 0.65
+        # Compensar o centramento do sprite dentro da largura máxima.
+        offset = (self.animacao.largura - largura) / 2
 
-        return int(x), int(y)    
+        # Coordenadas aproximadas da boca no sprite aberto.
+        x = self.movimento.x + offset + largura * 0.437
+        y = self.y + altura * 0.365
+
+        return int(x), int(y)  
 
     def update(self, frame_w, frame_h, rosto_x=None, espaco_menu=0, boca_aberta=False):
         agora = time.monotonic()
