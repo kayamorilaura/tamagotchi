@@ -36,83 +36,29 @@ def main():
 
             # 2. Detetar rosto e mão na imagem original.
             rosto = face.detect(frame)
-            centro = face.get_center(rosto) # Obtem as coordenadas
+            centro = face.get_center(rosto)
+            # Seguir apenas se existir um centro e a opção estiver ativa.
             rosto_x = centro[0] if centro is not None and SEGUIR_UTILIZADOR else None
-            """
-                centro[0] é a posição horizontal do rosto
-                exige que tenha sido detetado um centro
-                exige que SEGUIR_UTILIZADOR seja True
-                Se alguma condição falhar, rosto_x fica com o valor None e não segue
-            """
             mao = hand.detect(frame)
             pontos = hand.get_points(mao, frame)
 
-            # 3. Interpretar e confirmar gestos.
+            # 3. Interpretar gestos: bruto, confirmado e evento de mudança.
             bruto, estavel, evento = gestures.update(pontos)
-            """
-            A função devolve três informações:
-            bruto: gesto interpretado naquele momento.
-            estavel: gesto confirmado ao longo de vários frames.
-            evento: ação ou evento produzido pelo gesto.
-            """
-            pinca = None
-
-            if bruto == "PINCH" and estavel == "PINCH":
-                x = (pontos[4][0] + pontos[8][0]) // 2 
-                y = (pontos[4][1] + pontos[8][1]) // 2
-            # Divisão inteira para calcular o ponto médio 
-            # entre os landmarks do polegar e do indicador
-                pinca = (x, y)
-
+            pinca = gestures.get_pinch(pontos, bruto, estavel)
+            ponto = gestures.get_pointer(pontos, bruto, estavel)
             if evento is not None:
-                log_gesto(evento) # Registra um novo gesto confirmado
-            # Verificar se o gesto de apontar foi confirmado
-            if bruto == "POINTING" and estavel == "POINTING":
-                    ponto = pontos[8] # Dedo indicador
-            else:
-                    ponto = None
-            
+                log_gesto(evento)
             menu.update(evento, ponto, w, h)
 
-            # 4. Atualizar o animal e desenhar a cena final.
-            alvo_x = rosto_x
-            boca_aberta = False
+            # 4. Atualizar o pet uma única vez e concluir a interação.
+            alvo_x, boca_aberta = feeding.preparar(menu.modo, pinca, pet, rosto_x)
+            pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta)
+            if feeding.concluir(menu.modo, pet):
+                menu.modo = None
 
-            if menu.modo == "FEED":
-                feeding.update(pinca)
-
-                if feeding.agarrado:
-                    alvo_x = feeding.x
-                    boca_aberta = feeding.perto_boca(pet.get_boca())
-
-            pet.update(
-                w, h,
-                alvo_x,
-                menu.altura_ocupada(),
-                boca_aberta
-            )
-
-            if menu.modo == "FEED":
-                if feeding.chegou_boca(pet.get_boca()):
-
-                    pet.comer()
-
-                    feeding.agarrado = False
-                    feeding.x = 100
-                    feeding.y = 100
-
-                    menu.modo = None
-
-                    print("Mametchi comeu!")
-
-            frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto)
-            #4.1 FEED 
-            if menu.modo == "FEED":
-                 frame = feeding.draw(frame)
-            if pinca is not None:
-                cv2.circle(frame, pinca, 12, (0, 255, 0), 2)
-
-        
+            # 5. Compor a cena final e os indicadores de interação.
+            frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto,
+                               feeding, pinca)
             cv2.imshow(WINDOW_NAME, frame)
             # Encerrar a aplicação
             if cv2.waitKey(1) & 0xFF == ord("q"):

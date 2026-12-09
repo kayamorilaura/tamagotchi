@@ -26,15 +26,16 @@ class Animation:
         self.hungry = carregar(SPRITE_HUNGRY)
         self.thank_you = carregar(SPRITE_THANK_YOU)
 
-        # Reunir todos os sprites
-        todos = self.caminhada + [
-            self.esquerda,              # Como os sprites podem ter larguras diferentes, 
-            self.direita,               # calculamos a maior largura para reservar espaço 
-            self.idle,                  # suficiente para todas as animações e manter a personagem centrada.
-            self.feliz,                 
-            self.hungry,                
-            self.thank_you
-        ]
+        # Estados com uma imagem fixa. Novas expressões entram neste dicionário.
+        self.sprites = {
+            "HAPPY": self.feliz,
+            "HUNGRY": self.hungry,
+            "THANK_YOU": self.thank_you,
+        }
+
+        # Reservar a maior largura para manter a personagem centrada.
+        todos = self.caminhada + [self.esquerda, self.direita, self.idle]
+        todos += list(self.sprites.values())
 
         # Calcular a largura máxima
         self.largura = max(sprite.shape[1] for sprite in todos)
@@ -47,16 +48,13 @@ class Animation:
         estado = movimento.estado
         if estado == "TURNING":
             self.sprite = self.esquerda if movimento.direcao == -1 else self.direita
-        elif estado == "HAPPY":
-            self.sprite = self.feliz
-        elif estado == "IDLE": #???
+        elif estado in self.sprites:
+            self.sprite = self.sprites[estado]
+        elif estado == "IDLE":
+            # Piscar no fim de cada intervalo de descanso.
             ciclo = (agora - movimento.inicio_idle) % INTERVALO_PISCAR
             self.sprite = (self.idle if ciclo >= INTERVALO_PISCAR - DURACAO_PISCAR
                            else self.caminhada[0])
-        elif estado == "HUNGRY":
-            self.sprite = self.hungry
-        elif estado == "THANK_YOU":
-            self.sprite = self.thank_you
         else:
             # Alternar entre os frames da caminhada ao longo do tempo.
             if agora - self.ultimo_switch >= SWITCH_INTERVAL:

@@ -1,11 +1,10 @@
 """Mametchi: coordena movimento, animação e necessidades por composição."""
 import time
-from config import MARGEM
+from config import MARGEM, DURACAO_THANK_YOU
 from interface.renderer import overlay_rgba
 from pet.movement import Movement
 from pet.animation import Animation
 from pet.needs import Needs
-from config import DURACAO_THANK_YOU
 
 
 class Mametchi:
@@ -44,9 +43,7 @@ class Mametchi:
 
         self.movimento.estado = "THANK_YOU"
         self.animacao.sprite = self.animacao.thank_you
-        """ 
-            O programa continua a executar o while True normalmente. A cada frame, verifica se já passaram os dois segundos.
-        """
+        # O ciclo principal continua normalmente; o temporizador é verificado a cada frame.
 
     def get_boca(self):
         altura = self.animacao.sprite.shape[0]

@@ -78,3 +78,19 @@ class GestureRecognizer:
         if self.contador >= GESTURE_STABLE_FRAMES and gesto != self.estavel:
             self.estavel = evento = gesto
         return gesto, self.estavel, evento
+
+    @staticmethod
+    def get_pinch(pontos, bruto, estavel):
+        # Divisão inteira: ponto médio entre polegar e indicador.
+        if pontos is None or len(pontos) != 21 or bruto != "PINCH" or estavel != "PINCH":
+            return None
+        polegar, indicador = pontos[4], pontos[8]
+        return ((polegar[0] + indicador[0]) // 2,
+                (polegar[1] + indicador[1]) // 2)
+
+    @staticmethod
+    def get_pointer(pontos, bruto, estavel):
+        # Só utilizar a ponta do indicador quando o gesto está confirmado.
+        if pontos is not None and len(pontos) == 21 and bruto == estavel == "POINTING":
+            return pontos[8]
+        return None
