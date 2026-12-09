@@ -55,6 +55,8 @@ class Animation:
                            else self.caminhada[0])
         elif estado == "HUNGRY":
             self.sprite = self.hungry
+        elif estado == "THANK_YOU":
+            self.sprite = self.thank_you
         else:
             # Alternar entre os frames da caminhada ao longo do tempo.
             if agora - self.ultimo_switch >= SWITCH_INTERVAL:

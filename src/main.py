@@ -105,7 +105,6 @@ def main():
 
                     print("Mametchi comeu!")
 
-            pet.update(w, h, alvo_x, menu.altura_ocupada())
             frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto)
             #4.1 FEED 
             if menu.modo == "FEED":

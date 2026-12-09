@@ -39,12 +39,15 @@ class Mametchi:
         self.necessidades.alimentar(25)
 
         self.agradecer_ate = (
-            time.monotonic() + DURACAO_THANK_YOU 
+            time.monotonic() + DURACAO_THANK_YOU
         )
+
+        self.movimento.estado = "THANK_YOU"
+        self.animacao.sprite = self.animacao.thank_you
         """ 
             O programa continua a executar o while True normalmente. A cada frame, verifica se já passaram os dois segundos.
         """
-        
+
     def get_boca(self):
         altura = self.animacao.sprite.shape[0]
 
