@@ -100,7 +100,7 @@ DURACAO_THANK_YOU = 2.0
 TAMANHO_COMIDA = 40                 # Largura e altura do sprite em pixels
 DURACAO_MASTIGACAO = 1.5             # Segundos a mastigar
 INTERVALO_MASTIGACAO = 0.15          # Tempo entre imagens
-
+TOLERANCIA_PINCA = 0.35  # Tolerância a falhas de deteção, em segundos
 # ==========================================
 # CONFIGURAÇÕES DOS LOGS
 # ==========================================

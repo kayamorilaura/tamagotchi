@@ -3,8 +3,9 @@ from math import hypot
 from random import choice
 import cv2
 import numpy as np
-from config import DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER, TAMANHO_COMIDA
+from config import DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER, TAMANHO_COMIDA, TOLERANCIA_PINCA
 from interface.renderer import overlay_rgba
+import time
 
 # Pixel art original: cada letra representa uma cor RGBA; o ponto é transparente.
 PALETA = {
@@ -42,6 +43,7 @@ class Feeding:
         self.agarrado = False
         self.ativo = False
         self.sprite = None
+        self.ultima_pinca = 0.0 #Tolerancia pinça
 
     def distancia(self, ponto):
         # Distância euclidiana entre a comida e outro ponto do frame.
@@ -54,13 +56,23 @@ class Feeding:
         return self.agarrado and self.distancia(boca) <= DISTANCIA_COMER
 
     def update(self, pinca):
+        agora = time.monotonic()
+
+        # Tolerar pequenas falhas no reconhecimento da pinça.
         if pinca is None:
-            self.agarrado = False
+            if agora - self.ultima_pinca > TOLERANCIA_PINCA:
+                self.agarrado = False
             return
+
+        self.ultima_pinca = agora
+
+        # Agarrar a comida quando a pinça estiver suficientemente perto.
         if self.distancia(pinca) <= self.raio:
             self.agarrado = True
+
         if self.agarrado:
             self.x, self.y = pinca
+
 
     def preparar(self, modo, pinca, pet, rosto_x, w, h):
         if modo != "FEED" or pet.ocupado():
