@@ -1,6 +1,6 @@
 """Mametchi: coordena movimento, animação e necessidades por composição."""
 import time
-from config import MARGEM, DURACAO_THANK_YOU, DURACAO_MASTIGACAO
+from config import MARGEM, DURACAO_THANK_YOU, DURACAO_MASTIGACAO, HIGIENE_TRISTE
 from interface.renderer import overlay_rgba
 from pet.movement import Movement
 from pet.animation import Animation
@@ -37,6 +37,12 @@ class Mametchi:
     def ocupado(self):
         return time.monotonic() < self.agradecer_ate
 
+    def terminar_limpeza(self, agora):
+        self.necessidades.limpar()
+        self.agradecer_ate = agora + DURACAO_THANK_YOU
+        self.movimento.estado = "THANK_YOU"
+        self.animacao.update(self.movimento, agora)
+
     def comer(self, valor_nutricional=25):
         if self.ocupado():
             return
@@ -61,7 +67,8 @@ class Mametchi:
 
         return int(x), int(y)  
 
-    def update(self, frame_w, frame_h, rosto_x=None, espaco_menu=0, boca_aberta=False):
+    def update(self, frame_w, frame_h, rosto_x=None, espaco_menu=0, boca_aberta=False,
+               coco_na_mao=None):
         agora = time.monotonic()
         dt = min(agora - self.tempo_anterior, 0.1)
         self.tempo_anterior = agora
@@ -74,16 +81,16 @@ class Mametchi:
             self.movimento.estado = "THANK_YOU"
 
         else:
+            centro_y = frame_h - MARGEM - espaco_menu - self.animacao.sprite.shape[0] / 2
             self.movimento.update(
                 frame_w, self.animacao.largura,
-                rosto_x, dt, agora
+                rosto_x, dt, agora, coco_na_mao, centro_y
             )
 
             if boca_aberta:
                 self.movimento.estado = "HUNGRY"
 
-        self.animacao.update(self.movimento, agora)
-            
+        self.animacao.update(self.movimento, agora, triste=self.higiene <= HIGIENE_TRISTE)
 
         # Colocar a personagem acima da barra do menu.
         self.y = frame_h - self.animacao.sprite.shape[0] - MARGEM - espaco_menu

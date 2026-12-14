@@ -5,11 +5,13 @@ from interface.renderer import aplicar_lcd, draw_lcd_hud
 
 
 def renderizar(frame, face, rosto, hand, mao, pet, menu, ponto,
-               feeding=None, pinca=None):
+               feeding=None, pinca=None, cleaning=None):
     frame = aplicar_lcd(frame)
     if DEBUG_FACE:
         face.draw(frame, rosto)
     frame = pet.draw(frame)
+    if cleaning is not None:
+        cleaning.draw(frame)
     frame = menu.draw(frame)
     frame = draw_lcd_hud(frame, pet, menu)
     # Desenhar a mão no fim para que os pontos não fiquem tapados pelo menu.

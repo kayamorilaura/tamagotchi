@@ -1,17 +1,20 @@
 # Ciclo principal: captura, deteção, interação e apresentação.
 
 from contextlib import ExitStack
+import time
 import cv2
 from config import WINDOW_NAME, SEGUIR_UTILIZADOR
 from vision.camera import Camera
 from vision.face_detection import FaceDetector
 from vision.hand_detection import HandDetector
 from vision.gestures import GestureRecognizer
+from vision.swipe import SwipeRecognizer
 from pet.pet import Mametchi
 from interface.menu import Menu
 from interface.scene import renderizar
 from utils.log import log_gesto
 from pet.feeding import Feeding
+from pet.cleaning import Cleaning
 
 
 def main():
@@ -26,6 +29,8 @@ def main():
         recursos.callback(hand.close)
         gestures, pet, menu = GestureRecognizer(), Mametchi(), Menu()
         feeding = Feeding()
+        cleaning = Cleaning()
+        swipe = SwipeRecognizer()
 
         while True:
             # 1. Capturar um frame da webcam.
@@ -48,17 +53,37 @@ def main():
             ponto = gestures.get_pointer(pontos, bruto, estavel)
             if evento is not None:
                 log_gesto(evento)
-            menu.update(evento, ponto, w, h)
+            if cleaning.inicio_onda is None:
+                menu.update(evento, ponto, w, h)
 
             # 4. Atualizar o pet uma única vez e concluir a interação.
+            agora = time.monotonic()
+            em_limpeza = (menu.modo == "CLEAN" and not menu.visivel
+                          and cleaning.inicio_onda is None and not pet.ocupado())
+            cleaning.update(w, h, pet.higiene, menu.altura_ocupada(), em_limpeza, pinca, agora)
+
+            coco_na_mao = cleaning.cocos.get(cleaning.coco_agarrado)
             alvo_x, boca_aberta = feeding.preparar(menu.modo, pinca, pet, rosto_x, w, h)
-            pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta)
+            pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta, coco_na_mao)
             if feeding.concluir(menu.modo, pet):
+                menu.modo = None
+
+            # Transportar um cocó não deve contar como um swipe.
+            if em_limpeza and cleaning.coco_agarrado is None and pinca is None:
+                direcao = swipe.update(mao, agora)
+                if direcao:
+                    log_gesto(f"CLEAN {direcao}")
+                    cleaning.iniciar_onda(direcao, h, agora)
+            else:
+                swipe.reset()
+
+            if cleaning.inicio_onda is not None and cleaning.avancar_onda(w, agora):
+                pet.terminar_limpeza(agora)
                 menu.modo = None
 
             # 5. Compor a cena final e os indicadores de interação.
             frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto,
-                               feeding, pinca)
+                               feeding, pinca, cleaning)
             cv2.imshow(WINDOW_NAME, frame)
             # Encerrar a aplicação
             if cv2.waitKey(1) & 0xFF == ord("q"):

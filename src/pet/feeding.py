@@ -1,9 +1,12 @@
 """Alimentação: escolher, agarrar, transportar e entregar a comida."""
 from math import hypot
-from random import choice
+from random import choice, uniform
 import cv2
 import numpy as np
-from config import DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER, TAMANHO_COMIDA, TOLERANCIA_PINCA
+from config import (
+    DISTANCIA_ABRIR_BOCA, DISTANCIA_COMER, TAMANHO_COMIDA, TOLERANCIA_PINCA,
+    COMIDA_X_MIN, COMIDA_X_MAX, COMIDA_Y_MIN, COMIDA_Y_MAX,
+)
 from interface.renderer import overlay_rgba
 import time
 
@@ -78,10 +81,14 @@ class Feeding:
         if modo != "FEED" or pet.ocupado():
             self.reset()
             return rosto_x, False
+
         if not self.ativo:
-            # Nasce a 20% da largura e 30% da altura, abaixo do HUD.
-            self.x = min(max(self.raio, int(w * 0.2)), max(self.raio, w - self.raio))
-            self.y = min(max(68 + self.raio, int(h * 0.3)), max(self.raio, h - self.raio))
+            x = int(w * uniform(COMIDA_X_MIN, COMIDA_X_MAX))
+            y = int(h * uniform(COMIDA_Y_MIN, COMIDA_Y_MAX))
+
+            # Manter o sprite dentro da imagem e abaixo do painel de 68 px.
+            self.x = min(max(self.raio, x), max(self.raio, w - self.raio))
+            self.y = min(max(68 + self.raio, y), max(self.raio, h - self.raio))
             self.sprite = choice(list(self.sprites.values()))
             self.ativo = True
         # Antes do movimento: escolher o alvo e verificar a abertura da boca.

@@ -75,7 +75,7 @@ MENU_ICONS = {
 # ==========================================
 
 # !!! ALTERAR PARA TRUE DURANTE A APRESENTAÇÃO FINAL!!!
-MODO_DEMONSTRACAO = False
+MODO_DEMONSTRACAO = True
 
 # Duração padrão configurável pelo utilizador
 DURACAO_NECESSIDADES_HORAS = 14
@@ -88,19 +88,31 @@ TAXA_SACIEDADE = 1.0
 TAXA_HIGIENE = 0.7
 TAXA_FELICIDADE = 0.5
 
+# CLEAN: cada par indica a higiene de aparecimento e a posição no chão.
+DURACAO_ONDA = 1.4  # Segundos para atravessar o ecrã
+RAIO_FUGA = 180  # Distância ao centro do Mametchi em píxeis
+VELOCIDADE_FUGA = 2 * VELOCIDADE
+GRAVIDADE_COCO = 1600  # Píxeis por segundo ao quadrado
+COCOS = ((70, 0.15), (40, 0.85), (20, 0.50))
+HIGIENE_TRISTE = 40
+
 # ==========================================
 # CONFIGURAÇÃO MODO FEEDING
 # ==========================================
 
-SPRITE_HUNGRY = "mametchi_06.png"   # Muda para animação de boca aberta
+SPRITE_HUNGRY = "mametchi_06.png"    # Muda para animação de boca aberta
 SPRITE_THANK_YOU = "mametchi_09.png"
-DISTANCIA_ABRIR_BOCA = 100          # Distància para parar e abrir a boca 
+DISTANCIA_ABRIR_BOCA = 100           # Distància para parar e abrir a boca 
 DISTANCIA_COMER = 30                
 DURACAO_THANK_YOU = 2.0
-TAMANHO_COMIDA = 40                 # Largura e altura do sprite em pixels
+TAMANHO_COMIDA = 40                  # Largura e altura do sprite em pixels
 DURACAO_MASTIGACAO = 1.5             # Segundos a mastigar
 INTERVALO_MASTIGACAO = 0.15          # Tempo entre imagens
-TOLERANCIA_PINCA = 0.35  # Tolerância a falhas de deteção, em segundos
+TOLERANCIA_PINCA = 0.35              # Tolerância a falhas de deteção, em segundos
+COMIDA_X_MIN = 0.15 
+COMIDA_X_MAX = 0.85
+COMIDA_Y_MIN = 0.20
+COMIDA_Y_MAX = 0.55
 # ==========================================
 # CONFIGURAÇÕES DOS LOGS
 # ==========================================
@@ -132,6 +144,19 @@ DEBUG_FACE = False
 
 #Um gesto só será considerado válido depois de permanecer estável durante 5 frames consecutivos.
 GESTURE_STABLE_FRAMES = 5
+
+# CLEAN: deslocamentos em frações da largura (x) e da altura (y).
+DEBUG_SWIPE = True
+SWIPE_DESLOCAMENTO_MIN = 0.22
+SWIPE_VARIACAO_VERTICAL_MAX = 0.15
+SWIPE_PASSO_MAX = 0.18       # Salto horizontal máximo entre duas deteções
+SWIPE_DIRECIONALIDADE_MIN = 0.80
+SWIPE_AMOSTRAS_MIN = 4
+SWIPE_DURACAO_MIN = 0.12    # Tempos em segundos
+SWIPE_DURACAO_MAX = 0.85
+SWIPE_INTERVALO_MAX = 0.22
+SWIPE_PAUSA = 0.25
+SWIPE_TOLERANCIA_REPOUSO = 0.04
 
 # DETEÇÃO FACIAL - MediaPipe Tasks
 FACE_MODEL_PATH = MODELS_DIR / "blaze_face_short_range.tflite"

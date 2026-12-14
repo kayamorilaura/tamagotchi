@@ -12,6 +12,9 @@ class Needs:
         self.saciedade = self.higiene = self.felicidade = 100.0
         self.ultimo_log = agora
 
+    def limpar(self):
+        self.higiene = 100.0
+
     def alimentar(self, quantidade=25):
         self.saciedade = min(100, self.saciedade + quantidade)
 
