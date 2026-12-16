@@ -15,6 +15,9 @@ from interface.scene import renderizar
 from utils.log import log_gesto
 from pet.feeding import Feeding
 from pet.cleaning import Cleaning
+from vision.body_detection import BodyDetector
+from interactions.body_direction import direcao_corpo
+from pet.playing import Playing
 
 
 def main():
@@ -31,6 +34,7 @@ def main():
         feeding = Feeding()
         cleaning = Cleaning()
         swipe = SwipeRecognizer()
+        jogo = body = None
 
         while True:
             # 1. Capturar um frame da webcam.
@@ -58,13 +62,31 @@ def main():
 
             # 4. Atualizar o pet uma única vez e concluir a interação.
             agora = time.monotonic()
+            pose = None
+            if menu.visivel and menu.modo == "PLAY":
+                menu.modo = None
+            if menu.modo == "PLAY" and not pet.ocupado():
+                if jogo is None:
+                    jogo = Playing()
+                if jogo.fase in ("WAIT_CENTER", "CHOOSING"):
+                    if body is None:
+                        body = BodyDetector()
+                        recursos.callback(body.close)
+                    pose = body.detect(frame, agora)
+                bonus = jogo.update(agora, direcao_corpo(pose))
+                if bonus is not None:
+                    pet.necessidades.brincar(bonus)
+                if jogo.fase == "DONE":
+                    menu.modo = None
+            if menu.modo != "PLAY":
+                jogo = None
             em_limpeza = (menu.modo == "CLEAN" and not menu.visivel
                           and cleaning.inicio_onda is None and not pet.ocupado())
             cleaning.update(w, h, pet.higiene, menu.altura_ocupada(), em_limpeza, pinca, agora)
 
             coco_na_mao = cleaning.cocos.get(cleaning.coco_agarrado)
             alvo_x, boca_aberta = feeding.preparar(menu.modo, pinca, pet, rosto_x, w, h)
-            pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta, coco_na_mao)
+            pet.update(w, h, alvo_x, menu.altura_ocupada(), boca_aberta, coco_na_mao, jogo)
             if feeding.concluir(menu.modo, pet):
                 menu.modo = None
 
@@ -83,7 +105,7 @@ def main():
 
             # 5. Compor a cena final e os indicadores de interação.
             frame = renderizar(frame, face, rosto, hand, mao, pet, menu, ponto,
-                               feeding, pinca, cleaning)
+                               feeding, pinca, cleaning, jogo, pose)
             cv2.imshow(WINDOW_NAME, frame)
             # Encerrar a aplicação
             if cv2.waitKey(1) & 0xFF == ord("q"):

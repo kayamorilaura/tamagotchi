@@ -10,8 +10,6 @@ CAMERA_INDEX = 0
 
 # CONFIGURAÇÕES VISUAIS
 ALTURA_DESEJADA = 200
-MARGEM = 20
-
 # CONFIGURAÇÕES DO MOVIMENTO
 VELOCIDADE = 80          # Pixels por segundo
 SWITCH_INTERVAL = 0.35   # Intervalo entre os passos
@@ -127,14 +125,12 @@ MODELS_DIR = BASE_DIR / "models"
 
 #Indica o ficheiro específico do modelo MediaPipe usado para detetar e identificar pontos das mãos.
 HAND_MODEL_PATH = MODELS_DIR / "hand_landmarker.task"
-
-DEBUG_HAND = True
-
-MAX_HANDS = 1
-
 HAND_DETECTION_CONFIDENCE = 0.6
 HAND_TRACKING_CONFIDENCE = 0.6
 
+DEBUG_HAND = True
+MAX_HANDS = 1
+MARGEM = 20
 # Mostrar o retângulo da deteção facial
 DEBUG_FACE = False
 
@@ -164,7 +160,32 @@ FACE_DETECTION_CONFIDENCE = 0.6
 
 # Tempo de permanência do indicador sobre uma opção
 MENU_HOLD_SECONDS = 1.0
-MENU_GRACE_SECONDS = 0.35
+MENU_GRACE_SECONDS = 0.3
+
+#==========================================
+# POSIÇÃO - PARA O MODO PLAY
+#==========================================
+
+POSE_MODEL_PATH = MODELS_DIR / "pose_landmarker.task"
+MAX_POSES = 1
+
+POSE_DETECTION_CONFIDENCE = 0.5
+POSE_PRESENCE_CONFIDENCE = 0.5   #CONFORME VALORES DA DOCUMENTAÇÃO
+POSE_TRACKING_CONFIDENCE = 0.5
+
+DEBUG_POSE = False
+
+# PLAY: tempos em segundos e distâncias em frações da largura da imagem.
+PLAY_INTERVALO = 0.30
+PLAY_VELOCIDADE = 240
+PLAY_PASSO = 35
+PLAY_SALTO = 12
+PLAY_AVANCO = 55
+PLAY_ALTERNANCIAS = 7
+PLAY_TEMPO_CENTRO = 1.0
+PLAY_TEMPO_ESCOLHA = 0.25
+PLAY_ZONA_CENTRAL = 0.10
+PLAY_RECOMPENSAS = (0, 5, 10, 25)
 
 # ==========================================
 # VISOR LCD - cores BGR

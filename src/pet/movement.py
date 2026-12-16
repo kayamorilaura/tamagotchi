@@ -2,7 +2,7 @@
 from math import hypot
 from config import (
     RAIO_FUGA, VELOCIDADE_FUGA,
-    MARGEM, VELOCIDADE, DURACAO_VIRAGEM, DISTANCIA_TOLERANCIA,
+    PLAY_VELOCIDADE, MARGEM, VELOCIDADE, DURACAO_VIRAGEM, DISTANCIA_TOLERANCIA,
     DISTANCIA_RETORNO, DURACAO_FELICIDADE, TEMPO_PERDER_ROSTO,
 )
 
@@ -41,6 +41,16 @@ class Movement:
             self.feliz_ate = agora + DURACAO_FELICIDADE
             self.inicio_idle = self.feliz_ate
         self.estado = "HAPPY" if agora < self.feliz_ate else "IDLE"
+
+    def centrar(self, frame_w, largura, dt):
+        destino = (frame_w - largura) / 2
+        distancia = destino - self.x
+        if abs(distancia) <= PLAY_VELOCIDADE * dt:
+            self.x = destino
+            return True
+        self.direcao = 1 if distancia > 0 else -1
+        self.x += PLAY_VELOCIDADE * dt * self.direcao
+        return False
 
     def seguir(self, rosto_x, dt, agora, limite, largura):
         destino = min(limite, max(MARGEM, rosto_x - largura / 2))

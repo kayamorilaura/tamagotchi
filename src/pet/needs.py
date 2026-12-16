@@ -15,6 +15,9 @@ class Needs:
     def limpar(self):
         self.higiene = 100.0
 
+    def brincar(self, bonus):
+        self.felicidade = min(100, self.felicidade + bonus)
+
     def alimentar(self, quantidade=25):
         self.saciedade = min(100, self.saciedade + quantidade)
 

@@ -197,13 +197,14 @@ def aplicar_lcd(frame):
 
 
 def draw_lcd_hud(frame, mametchi, menu):
+    escuro, claro = ((20,)*3, (245,)*3) if menu.modo == "PLAY" else (LCD_DARK, LCD_LIGHT)
     h, w = frame.shape[:2]
     # Moldura fina e painel de informações do animal virtual.
-    cv2.rectangle(frame, (3, 3), (w - 4, h - 4), LCD_DARK, 2)
-    painel_transparente(frame, 7, 7, w - 7, 68, LCD_LIGHT, 0.78)
+    cv2.rectangle(frame, (3, 3), (w - 4, h - 4), escuro, 2)
+    painel_transparente(frame, 7, 7, w - 7, 68, claro, 0.78)
     fonte = cv2.FONT_HERSHEY_SIMPLEX
     escala = min(0.65, w / 700)
-    cv2.putText(frame, "TAMAGOTCHI", (14, 25), fonte, escala, LCD_DARK, 2)
+    cv2.putText(frame, "TAMAGOTCHI", (14, 25), fonte, escala, escuro, 2)
     estado = f"{mametchi.estado} / {menu.modo or 'IDLE'}"
 
     # As barras mostram os valores reais das necessidades.
@@ -220,7 +221,7 @@ def draw_lcd_hud(frame, mametchi, menu):
 
         # Mostrar o nome e a percentagem da necessidade.
         texto = f"{nome} {valor:.0f}%"
-        cv2.putText(frame, texto, (x, 59), fonte, 0.35, LCD_DARK, 1)
+        cv2.putText(frame, texto, (x, 59), fonte, 0.35, escuro, 1)
 
         # Calcular a largura do texto para posicionar a barra.
         (largura_texto, _), _ = cv2.getTextSize(texto, fonte, 0.35, 1)
@@ -229,12 +230,12 @@ def draw_lcd_hud(frame, mametchi, menu):
         fim = x + largura - 8
 
         if fim > inicio:
-            cv2.rectangle(frame, (inicio, 50), (fim, 59), LCD_DARK, 1)
+            cv2.rectangle(frame, (inicio, 50), (fim, 59), escuro, 1)
 
             cheio = int((fim - inicio - 2) * max(0, min(100, valor)) / 100)
 
             if cheio > 0:
                 cv2.rectangle(frame, (inicio + 1, 51),
-                              (inicio + cheio, 58), LCD_DARK, -1)
+                              (inicio + cheio, 58), escuro, -1)
 
     return frame

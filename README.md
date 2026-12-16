@@ -45,3 +45,15 @@ Na refatoração seguinte, o ChatGPT apoiou a reorganização de src/main.py, sr
 Feed apresenta aleatoriamente morango, onigiri ou bolacha, desenhados por matrizes RGBA de 8 × 8 pixels e ampliados por vizinho mais próximo. A comida nasce em coordenadas relativas à resolução. Ao tocar na boca, a saciedade aumenta uma vez, o Mametchi mastiga durante 1,5 s e agradece durante 2 s, sem bloquear a webcam. A mastigação reutiliza dois sprites existentes.
 
 Nesta etapa, ChatGPT apoiou a implementação em src/pet/feeding.py, src/pet/pet.py, src/pet/animation.py, src/config.py e src/main.py, incluindo as matrizes de pixel art. A aparência e a interação devem ser validadas localmente.
+
+## PLAY
+
+Seleciona PLAY e mantém o nariz e os ombros visíveis ao centro durante um segundo. Depois do 1, 2, 3, desloca a cabeça e o tronco para um lado da imagem. A seta mais grossa indica o lado detetado. Mantém a posição até à revelação. Se a escolha ainda não estiver estável após 2,1 segundos, o jogo espera.
+
+Volta ao centro entre rondas. Vence quem chegar primeiro aos três pontos. O resultado aparece durante três segundos. Para repetir, seleciona PLAY novamente. O punho fechado cancela a partida sem atribuir bónus.
+
+O detetor usa `models/pose_landmarker.task`. Os tempos, a zona central e os bónus estão em `src/config.py`.
+
+Para instalar o modelo, descarrega o [Pose Landmarker Lite](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) e guarda-o como `models/pose_landmarker.task`.
+
+Nesta etapa, o ChatGPT gerou código para a deteção da pose, classificação da direção, lógica de rondas, animações, interface, integração no ciclo principal e testes do PLAY. Também apoiou a elaboração do diário de ideias.

@@ -3,6 +3,7 @@
 /relatorio/
 /reports/
 /evidencias/
+AGENTS.md
 *.docx
 *.odt
 *.pdf
@@ -25,3 +26,6 @@ Thumbs.db
 # Generated runs and local model weights
 runs/
 *.pt
+
+/node_modules/
+/models/pose_landmarker.task

@@ -6,7 +6,7 @@ As três barras começam a **100%** sempre que a aplicação inicia. Diminuem en
 |---|---|---:|---:|---:|---|
 | Saciedade | `FOOD` | 1,0 | 14 h | 60 s | FEED dá até 25 pontos por alimento |
 | Higiene | `CLEAN` | 0,7 | 20 h | 85,7 s | A onda repõe a higiene a 100% |
-| Felicidade | `FUN` | 0,5 | 28 h | 120 s | PLAY ainda em desenvolvimento |
+| Felicidade | `FUN` | 0,5 | 28 h | 120 s | PLAY concede 0, 5, 10 ou 25 pontos por 0, 1, 2 ou 3 acertos no fim da partida (máximo de 100%) |
 
 ## 🍙 Saciedade · FEED
 

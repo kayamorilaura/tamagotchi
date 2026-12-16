@@ -1,5 +1,7 @@
 """Carregamento de sprites e escolha da imagem para cada estado."""
+from math import sin, pi
 from config import (
+    PLAY_INTERVALO, PLAY_PASSO, PLAY_SALTO, PLAY_AVANCO,
     SPRITES_DIR, FRAME_NAMES, SPRITE_ESQUERDA, SPRITE_DIREITA,
     SPRITE_IDLE, SPRITE_FELIZ, ALTURA_DESEJADA, SWITCH_INTERVAL,
     INTERVALO_PISCAR, DURACAO_PISCAR, SPRITE_HUNGRY, SPRITE_THANK_YOU,
@@ -65,6 +67,29 @@ class Animation:
         self.indice = 0
         self.ultimo_switch = agora
         self.sprite = self.caminhada[0]
+
+    @staticmethod
+    def impulso(jogo):
+        """Desloca??o visual sem alterar o centro l?gico da personagem."""
+        if jogo.fase not in ("CHOOSING", "REVEAL") or not jogo.lado:
+            return 0, 0
+        if jogo.fase == "REVEAL":
+            t = min(1, jogo.tempo / 0.16)
+            x = PLAY_AVANCO * (1 - (1 - t)**3)
+        else:
+            t = (jogo.tempo % PLAY_INTERVALO) / PLAY_INTERVALO
+            x = PLAY_PASSO * sin(pi * t)**0.6
+        return round(jogo.lado * x), round(PLAY_SALTO * sin(pi * t))
+
+    def jogar(self, jogo):
+        if jogo.fase in ("CHOOSING", "REVEAL") and jogo.lado:
+            self.sprite = self.esquerda if jogo.lado == -1 else self.direita
+        elif jogo.fase == "WIN" or (jogo.fase == "GAME_OVER" and jogo.acertos == 3):
+            self.sprite = self.feliz
+        elif jogo.fase in ("LOSE", "GAME_OVER"):
+            self.sprite = self.caminhada_triste[0]
+        else:
+            self.sprite = self.idle
 
     def update(self, movimento, agora, triste=False):
         estado = movimento.estado
